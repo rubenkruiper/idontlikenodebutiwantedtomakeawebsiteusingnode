@@ -18,11 +18,8 @@ export function Navbar() {
         {/* HOME (about) and projects */}
         <div className="lg:flex pl-[20px] gap-x-10 px-[20px] select-none">
           {navLinks.map((item, index) => (
-            <Link href={item.link}>
-              <p
-                className="text-[#3F51B5] font-plusjakarta font-medium filter grayscale hover:grayscale-0"
-                key={index}
-              >
+            <Link key={index} href={item.link}>
+              <p className="text-[#3F51B5] font-plusjakarta font-medium filter grayscale hover:grayscale-0">
                 {item.name}
               </p>
             </Link>
