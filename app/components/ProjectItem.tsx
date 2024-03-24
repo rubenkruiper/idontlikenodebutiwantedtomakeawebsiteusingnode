@@ -1,15 +1,37 @@
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import Image, { StaticImageData } from "next/image";
+import type { ProjImg, ProjText } from "../pages/types";
 
-// Actual component and properties
-export type ItemProps = {
-  image: string | StaticImageData;
-  text: string;
-};
+export function ProjectImage(prop: ProjImg) {
+  return (
+    <>
+      <div className="flex w-1/2 select-none items-center justify-center ">
+        <DialogTrigger>
+          <Image src={prop.image} alt={prop.alt} />
+        </DialogTrigger>
+      </div>
+      <DialogContent className="flex flex-col antialiased w-[100%] sm:max-w-[425px] lg:max-w-[1000px] ">
+        <DialogHeader>
+          <DialogTitle>{prop.alt}</DialogTitle>
+        </DialogHeader>
+        <div className="flex justify-center object-cover ">
+          <Image src={prop.image} alt={prop.alt} />
+        </div>
+      </DialogContent>
+    </>
+  );
+}
 
-export function ProjectItem(props: ItemProps) {
+export function ProjectText(prop: ProjText) {
   // conver text to HTML
-  const paragraphs: string[] = props.text.split("###");
-  const html_paragraphs = paragraphs.map((text, index) => {
+  const paragraphs: string[] = prop.text.split("###");
+  const htmlParagraphs = paragraphs.map((text, index) => {
     return (
       <p
         key={index}
@@ -20,22 +42,33 @@ export function ProjectItem(props: ItemProps) {
   });
 
   return (
+    <div className="grid grid-cols-1 w-full  gap-y-5">
+      {htmlParagraphs.map((item, index) => (
+        <div key={index}>{item}</div>
+      ))}
+    </div>
+  );
+}
+
+export function ProjectItem({
+  image,
+  alt,
+  text,
+}: {
+  image: string | StaticImageData;
+  alt: string;
+  text: string;
+}) {
+  const currentImage: ProjImg = { image: image, alt: alt };
+  const currentText: ProjText = { text: text };
+
+  return (
     <div className="flex flex-col pt-4 lg:px-80">
       <div className="flex float-start w-full ">
-        {/* Image */}
-        <div className="flex w-1/2 items-center justify-center">
-          <Image
-            src={props.image}
-            title="Visit www.legislature.ai!"
-            alt="Legislature logo"
-          />
-        </div>
-        {/* Text 'About section' */}
-        <div className="grid grid-cols-1 w-full  gap-y-5">
-          {html_paragraphs.map((item, index) => (
-            <div key={index}>{item}</div>
-          ))}
-        </div>
+        <Dialog>
+          <ProjectImage {...currentImage} />
+        </Dialog>
+        <ProjectText {...currentText} />
       </div>
     </div>
   );
