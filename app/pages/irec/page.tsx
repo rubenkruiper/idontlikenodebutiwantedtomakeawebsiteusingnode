@@ -1,5 +1,6 @@
+"use client";
 import { Navbar } from "@/app/components/Navbar";
-import { ProjectItem, ItemProps } from "../../components/ProjectItem";
+import { ProjectItem } from "@/app/components/ProjectItem";
 import irec_1 from "../../../public/assets/p-irec.jpg";
 import irec_2 from "../../../public/assets/p-egice2023.jpg";
 import irec_3 from "../../../public/assets/p-ldac2023.jpg";
@@ -92,10 +93,10 @@ export default function Irec() {
       </div>
 
       <div>
-        <ProjectItem image={irec_1} text={text_1} />
-        <ProjectItem image={irec_2} text={text_2} />
-        <ProjectItem image={irec_3} text={text_3} />
-        <ProjectItem image={irec_4} text={text_4} />
+        <ProjectItem image={irec_1} alt="" text={text_1} />
+        <ProjectItem image={irec_2} alt="" text={text_2} />
+        <ProjectItem image={irec_3} alt="" text={text_3} />
+        <ProjectItem image={irec_4} alt="" text={text_4} />
       </div>
     </div>
   );

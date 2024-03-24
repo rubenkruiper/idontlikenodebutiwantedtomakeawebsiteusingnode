@@ -1,5 +1,6 @@
+"use client";
 import { Navbar } from "@/app/components/Navbar";
-import { ProjectItem, ItemProps } from "../../components/ProjectItem";
+import { ProjectItem } from "@/app/components/ProjectItem";
 import LegisLogo from "../../../public/assets/logo_and_newtext.svg";
 
 export default function Legislature() {
@@ -27,7 +28,7 @@ precision and ease.`;
       </div>
 
       <div>
-        <ProjectItem image={LegisLogo} text={text_1} />
+        <ProjectItem image={LegisLogo} alt="" text={text_1} />
       </div>
     </div>
   );
