@@ -1,5 +1,5 @@
 import { Navbar } from "@/app/components/Navbar";
-import { ProjectItem, ItemProps } from "../../components/ProjectItem";
+import { ProjectItem } from "../../components/ProjectItem";
 import irec_1 from "../../../public/assets/p-dissertation.jpg";
 import irec_2 from "../../../public/assets/p-design2016.jpg";
 
