@@ -31,32 +31,46 @@ export function Navbar() {
       <div className="flex mx-auto ">
         <div className="grid w-full grid-cols-4  gap-x-10 place-items-center py-[5px]">
           <div className="flex h-screen">
-            <Image
-              className="flex object-cover h-6 w-6 filter grayscale hover:grayscale-0"
-              src={LinkedIn}
-              alt="LinkedIn"
-            />
+            <Link
+              href="https://uk.linkedin.com/in/rubenkruiper"
+              target="_blank"
+            >
+              <Image
+                className="flex object-cover h-6 w-6 filter grayscale hover:grayscale-0"
+                src={LinkedIn}
+                alt="LinkedIn"
+              />
+            </Link>
           </div>
           <div className="flex h-screen">
-            <Image
-              className="flex object-cover h-6 w-6 filter grayscale hover:grayscale-0"
-              src={ResearchGate}
-              alt="ResearchGate"
-            />
+            <Link
+              href="https://www.researchgate.net/profile/Ruben_Kruiper"
+              target="_blank"
+            >
+              <Image
+                className="flex object-cover h-6 w-6 filter grayscale hover:grayscale-0"
+                src={ResearchGate}
+                alt="ResearchGate"
+              />
+            </Link>
           </div>
           <div className="flex h-screen">
-            <Image
-              className="flex object-cover h-6 w-6 filter grayscale hover:grayscale-0"
-              src={GitHub}
-              alt="GitHub"
-            />
+            <Link href="https://www.github.com/rubenkruiper/" target="_blank">
+              <Image
+                className="flex object-cover h-6 w-6 filter grayscale hover:grayscale-0"
+                src={GitHub}
+                alt="GitHub"
+              />
+            </Link>
           </div>
           <div className="flex h-screen">
-            <Image
-              className="object-cover h-6 w-7 filter grayscale hover:grayscale-0"
-              src={LegislatureAI}
-              alt="LegislatureAI"
-            />
+            <Link href="https://www.legislature.ai/" target="_blank">
+              <Image
+                className="object-cover h-6 w-7 filter grayscale hover:grayscale-0"
+                src={LegislatureAI}
+                alt="LegislatureAI"
+              />
+            </Link>
           </div>
         </div>
       </div>
