@@ -1,0 +1,27 @@
+const myBullets = [
+  {
+    text: "Named researcher on a 2yr grant to improve the accessibility of building regulations. I authored 5 peer-reviewed publications and published corresponding code. Topics included open-ended Information Extraction, Knowledge Graph generation and Information Retrieval.",
+  },
+  {
+    text: "Collaborated on long-term projects with domain-experts in biology, computer science, construction and more.",
+  },
+  {
+    text: "Designed and deployed machine learning models and rule-based algorithms to achieve practical tools. Adding value in small and specific domains, where LLMs underperform.",
+  },
+];
+
+export function Bullets() {
+  return (
+    <div className="flex text-sm flex-col text-[#300000] font-plusjakarta whitespace-pre-line gap-y-5">
+      <div className=" w-auto bg-gray-100 rounded-2xl">
+        <ul className="list-none list-inside space-y-2 text-[#300000] p-5 mx-5">
+          {myBullets.map((item, index) => (
+            <li className='before:content-["\025B6\00a0\00a0"] ' key={index}>
+              {item.text}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
