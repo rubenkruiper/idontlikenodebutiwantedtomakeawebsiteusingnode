@@ -80,10 +80,8 @@ export default function Irec() {
     </a>`;
 
   return (
-    <div>
-      <div>
-        <Navbar />
-      </div>
+    <main>
+      <Navbar />
 
       <div className=" mt-20">
         {/* Title */}
@@ -92,12 +90,12 @@ export default function Irec() {
         </h1>
       </div>
 
-      <div>
+      <>
         <ProjectItem image={irec_1} alt="" text={text_1} />
         <ProjectItem image={irec_2} alt="" text={text_2} />
         <ProjectItem image={irec_3} alt="" text={text_3} />
         <ProjectItem image={irec_4} alt="" text={text_4} />
-      </div>
-    </div>
+      </>
+    </main>
   );
 }

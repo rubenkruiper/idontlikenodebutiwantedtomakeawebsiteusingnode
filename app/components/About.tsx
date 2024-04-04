@@ -4,7 +4,7 @@ import { Bullets } from "./Bullets";
 
 export function About() {
   return (
-    <div id="About" className="flex flex-col pt-4 lg:px-80">
+    <section id="About" className="flex flex-col pt-4 lg:px-80">
       {/* Image and About */}
       <div className="flex float-start w-full mt-10 ">
         {/* Image first */}
@@ -30,24 +30,23 @@ export function About() {
             >
               Legislature.AI
             </a>{" "}
-            <code>&#8212;</code> a tool that helps you track proposed
-            legislative changes for local governments. We aim to help you
-            understand the impacts of local politics in a timely manner, so that
-            they can get involved if changes pose a risk or opportunity to their
-            interests.
+            <code>&#8212;</code> a tracking tool for legislation that is
+            uniquely focused on local governments. Our aim is for you to quickly
+            understand the impacts of proposed legislative changes, and expand
+            your local political horizon.
           </p>
           <p>
-            Before co-founding{" "}
+            I get excited about creative projects and technology that aim to
+            make the world a better place. Feel free to get in touch, either
+            through{" "}
             <a
-              href="https://www.legislature.ai"
+              href="https://uk.linkedin.com/in/rubenkruiper"
               className="text-[#3F51B5] hover:-hue-rotate-180"
               target="_blank"
             >
-              Legislature.AI
+              LinkedIn
             </a>{" "}
-            I worked in academia, where my research in the past few years
-            focussed on processing building regulations. You can find more
-            details and publications on the research topics I worked on below.
+            or my email [firstname][lastname]@gmail.com!
           </p>
         </div>
       </div>
@@ -55,22 +54,7 @@ export function About() {
         {/* Bullets */}
         <Bullets />
       </div>
-      <div className="flex-1">
-        {/* Invite to reach out */}
-        <p className="text-[#300000] font-plusjakarta whitespace-pre-line gap-y-5 line-clamp-4">
-          I get excited about creative projects and technology that aim to make
-          the world a better place. Feel free to get in touch, send me a message
-          at [firstname][lastname]@gmail.com or message me on{" "}
-          <a
-            href="https://uk.linkedin.com/in/rubenkruiper"
-            className="text-[#3F51B5] hover:-hue-rotate-180"
-            target="_blank"
-          >
-            LinkedIn
-          </a>
-          !
-        </p>
-      </div>
-    </div>
+      <div className="flex-1"></div>
+    </section>
   );
 }

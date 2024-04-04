@@ -5,15 +5,11 @@ import { Projects } from "./components/Projects";
 export default function Home() {
   return (
     <>
-      <div>
-        <Navbar />
-      </div>
-      <div>
-        <About />
-      </div>
-      <div>
-        <Projects />
-      </div>
+      <Navbar />
+
+      <About />
+
+      <Projects />
     </>
   );
 }
