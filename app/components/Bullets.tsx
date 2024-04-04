@@ -15,6 +15,21 @@ export function Bullets() {
     <div className="flex text-sm flex-col text-[#300000] font-plusjakarta whitespace-pre-line gap-y-5">
       <div className=" w-auto bg-gray-100 rounded-2xl">
         <ul className="list-none list-inside space-y-2 text-[#300000] p-5 mx-5">
+          <li>
+            Before co-founding{" "}
+            <a
+              href="https://www.legislature.ai"
+              className="text-[#3F51B5] hover:-hue-rotate-180"
+              target="_blank"
+            >
+              Legislature.AI
+            </a>{" "}
+            I researched Natural Language Processing applications in academia
+            for 7+ years. In the past few years I specifically focussed on
+            semantic parsing of building regulations. You can find more details
+            and publications on the research topics I worked on below.
+          </li>
+
           {myBullets.map((item, index) => (
             <li className='before:content-["\025B6\00a0\00a0"] ' key={index}>
               {item.text}

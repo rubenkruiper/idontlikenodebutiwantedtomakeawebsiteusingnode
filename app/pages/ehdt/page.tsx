@@ -30,10 +30,8 @@ export default function Ehdt() {
   </a>`;
 
   return (
-    <div>
-      <div>
-        <Navbar />
-      </div>
+    <main>
+      <Navbar />
 
       <div className=" mt-20">
         {/* Title */}
@@ -42,10 +40,10 @@ export default function Ehdt() {
         </h1>
       </div>
 
-      <div>
+      <>
         <ProjectItem image={irec_1} alt="" text={text_1} />
         <ProjectItem image={irec_2} alt="" text={text_2} />
-      </div>
-    </div>
+      </>
+    </main>
   );
 }

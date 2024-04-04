@@ -12,7 +12,7 @@ const navLinks = [
 
 export function Navbar() {
   return (
-    <nav className="flex w-full bg-white drop-shadow lg:px-20 lg:mx-auto lg:fixed lg:z-50 lg:top-0 h-10">
+    <nav className="flex w-full bg-white drop-shadow lg:px-20 lg:mx-auto lg:fixed lg:z-50 top-0 h-10">
       {/* Header comoponents */}
       <div className=" flex container w-1/3 items-center justify-start">
         {/* HOME (about) and projects */}
@@ -28,7 +28,7 @@ export function Navbar() {
       </div>
 
       {/* LOGO links */}
-      <div className="flex mx-auto ">
+      <div className="flex mx-auto mt-1">
         <div className="grid w-full grid-cols-4  gap-x-10 place-items-center py-[5px]">
           <div className="flex h-screen">
             <Link

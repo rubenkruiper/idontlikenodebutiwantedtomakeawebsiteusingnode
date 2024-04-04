@@ -16,7 +16,7 @@ export function ProjectImage(prop: ProjImg) {
           <Image src={prop.image} alt={prop.alt} />
         </DialogTrigger>
       </div>
-      <DialogContent className="flex flex-col antialiased w-[100%] sm:max-w-[425px] lg:max-w-[1000px] ">
+      <DialogContent className="flex flex-col antialiased max-w-[100%] sm:max-w-[425px] lg:max-w-[1000px] ">
         <DialogHeader>
           <DialogTitle>{prop.alt}</DialogTitle>
         </DialogHeader>
@@ -63,13 +63,13 @@ export function ProjectItem({
   const currentText: ProjText = { text: text };
 
   return (
-    <div className="flex flex-col pt-4 lg:px-80">
+    <section className="flex flex-col pt-4 lg:px-80">
       <div className="flex float-start w-full ">
         <Dialog>
           <ProjectImage {...currentImage} />
         </Dialog>
         <ProjectText {...currentText} />
       </div>
-    </div>
+    </section>
   );
 }
