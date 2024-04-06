@@ -1,12 +1,11 @@
 import Image, { StaticImageData } from "next/image";
 import type { ProjImg, ProjText } from "../pages/types";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import * as React from "react";
 import ImageModal, { TModalProps } from "./ImageModal";
 
 export function ProjectImage(props: ProjImg) {
   const [isOpen, setIsOpen] = useState(false);
-  const imageRef = useRef<HTMLDivElement>(null);
   const modalProps: TModalProps = {
     image: props.image as string,
     alt: props.alt as string,
@@ -16,7 +15,6 @@ export function ProjectImage(props: ProjImg) {
   return (
     <section className="flex w-1/2 select-none items-center justify-center">
       <div
-        ref={imageRef}
         onClick={() => setIsOpen((prev) => !prev)}
         className="hover:scale-105"
       >

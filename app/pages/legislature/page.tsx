@@ -23,20 +23,18 @@ export default function Legislature() {
   `;
 
   return (
-    <>
+    <main>
       <Navbar />
 
-      <main>
-        <div className=" mt-20">
-          {/* Title */}
-          <h1 className="text-[#3F51B5] text-center font-inter font-bold">
-            <a href="https://www.legislature.ai" target="_blank">
-              Legislature
-            </a>
-          </h1>
-        </div>
-        <ProjectItem image={LegisLogo} alt="" text={text_1} />
-      </main>
-    </>
+      <div className=" mt-20">
+        {/* Title */}
+        <h1 className="text-[#3F51B5] text-center font-inter font-bold">
+          <a href="https://www.legislature.ai" target="_blank">
+            Legislature
+          </a>
+        </h1>
+      </div>
+      <ProjectItem image={LegisLogo} alt="" text={text_1} />
+    </main>
   );
 }

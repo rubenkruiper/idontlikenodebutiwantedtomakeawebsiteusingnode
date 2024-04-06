@@ -1,4 +1,3 @@
-"use client";
 import { Navbar } from "@/app/components/Navbar";
 import { ProjectItem } from "@/app/components/ProjectItem";
 import irec_1 from "../../../public/assets/p-irec.jpg";

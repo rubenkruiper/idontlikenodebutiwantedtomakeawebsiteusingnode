@@ -73,21 +73,20 @@ export default function Cab() {
   </a>`;
 
   return (
-    <>
+    <main>
       <Navbar />
-      <main>
-        <div className="mt-20">
-          <h1 className=" text-[#3F51B5] text-center font-inter font-bold">
-            Computer-Aided Biomimetics
-          </h1>
-        </div>
-        <>
-          <ProjectItem image={irec_1} alt="" text={text_1} />
-          <ProjectItem image={irec_2} alt=" " text={text_2} />
-          <ProjectItem image={irec_3} alt=" " text={text_3} />
-          <ProjectItem image={irec_4} alt=" " text={text_4} />
-        </>
-      </main>
-    </>
+
+      <div className="mt-20">
+        <h1 className=" text-[#3F51B5] text-center font-inter font-bold">
+          Computer-Aided Biomimetics
+        </h1>
+      </div>
+      <>
+        <ProjectItem image={irec_1} alt="" text={text_1} />
+        <ProjectItem image={irec_2} alt=" " text={text_2} />
+        <ProjectItem image={irec_3} alt=" " text={text_3} />
+        <ProjectItem image={irec_4} alt=" " text={text_4} />
+      </>
+    </main>
   );
 }
