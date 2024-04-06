@@ -26,10 +26,10 @@ export function Projects() {
       id="Projects"
       className="grid grid-cols-1 justify-items-center lg:px-80"
     >
-      <div className=" flex flex-col max-w-[50%] max-w-[600px] my-20 justify-center items-center">
+      <div className=" flex flex-col max-w-[50%] lg:max-w-[600px] my-20 justify-center items-center">
         {/* Title projects */}
 
-        <h1 className="text-[#3F51B5]  text-center font-inter font-bold text-center text-[20px]">
+        <h1 className="text-[#3F51B5] font-inter font-bold text-center text-[20px]">
           Projects
         </h1>
 

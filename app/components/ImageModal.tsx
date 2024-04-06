@@ -15,7 +15,7 @@ export default function ImageModal({ props }: { props: TModalProps }) {
     >
       <div
         onClick={props.closeModal}
-        className="flex relative p-10 rounded-sm z-10 lg:max-w-[700px] m-auto object-cover bg-white shadow-md"
+        className="flex relative p-10 rounded-sm z-10 lg:max-w-[1000px] m-auto object-cover bg-white shadow-md"
       >
         <Image src={props.image} alt={props.alt} />
       </div>
