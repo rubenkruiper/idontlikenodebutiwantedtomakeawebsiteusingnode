@@ -1,3 +1,4 @@
+"use client";
 import Image, { StaticImageData } from "next/image";
 import type { ProjImg, ProjText } from "../pages/types";
 import { useState } from "react";
