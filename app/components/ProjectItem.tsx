@@ -1,30 +1,30 @@
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
 import Image, { StaticImageData } from "next/image";
 import type { ProjImg, ProjText } from "../pages/types";
+import { useRef, useState } from "react";
+import * as React from "react";
+import ImageModal, { TModalProps } from "./ImageModal";
 
-export function ProjectImage(prop: ProjImg) {
+export function ProjectImage(props: ProjImg) {
+  const [isOpen, setIsOpen] = useState(false);
+  const imageRef = useRef<HTMLDivElement>(null);
+  const modalProps: TModalProps = {
+    image: props.image as string,
+    alt: props.alt as string,
+    closeModal: () => setIsOpen(false),
+  };
+
   return (
-    <>
-      <div className="flex w-1/2 select-none items-center justify-center ">
-        <DialogTrigger>
-          <Image src={prop.image} alt={prop.alt} />
-        </DialogTrigger>
+    <section className="flex w-1/2 select-none items-center justify-center">
+      <div
+        ref={imageRef}
+        onClick={() => setIsOpen((prev) => !prev)}
+        className="hover:scale-105"
+      >
+        <Image src={props.image} alt={props.alt} />
       </div>
-      <DialogContent className="flex flex-col antialiased max-w-[100%] sm:max-w-[425px] lg:max-w-[1000px] ">
-        <DialogHeader>
-          <DialogTitle>{prop.alt}</DialogTitle>
-        </DialogHeader>
-        <div className="flex justify-center object-cover ">
-          <Image src={prop.image} alt={prop.alt} />
-        </div>
-      </DialogContent>
-    </>
+
+      {isOpen && <ImageModal props={modalProps} />}
+    </section>
   );
 }
 
@@ -65,10 +65,8 @@ export function ProjectItem({
   return (
     <section className="flex flex-col pt-4 lg:px-80">
       <div className="flex float-start w-full ">
-        <Dialog>
-          <ProjectImage {...currentImage} />
-          <ProjectText {...currentText} />
-        </Dialog>
+        <ProjectImage {...currentImage} />
+        <ProjectText {...currentText} />
       </div>
     </section>
   );

@@ -13,39 +13,30 @@ export default function Legislature() {
   <br><br>
   LegislatureAI provides the opportunity to efficiently expand and diversify your 
   local political horizon. Our innovative approach enables users to stay ahead of 
-  legislative schedules  with precision and ease. Improving the transparency of 
-  local decision making, and uncovering risks and opportunities that other 
-  products miss. <br> <br>
+  legislative schedules, while increasing your capacity with precision and ease. 
+  Improving the transparency of local decision making, and uncovering risks and 
+  opportunities that other products miss. <br> <br>
   <a class="text-[#3F51B5] hover:-hue-rotate-180" href="https://legislature.ai/insights" target="_blank">
        Read more on our website!
   </a>
 
-
-
-  
-
-  
-
-  
-
-
-
   `;
 
   return (
-    <main>
+    <>
       <Navbar />
 
-      <div className=" mt-20">
-        {/* Title */}
-        <h1 className="text-[#3F51B5]  text-center font-inter font-bold text-center">
-          <a href="https://www.legislature.ai" target="_blank">
-            Legislature
-          </a>
-        </h1>
-      </div>
-
-      <ProjectItem image={LegisLogo} alt="" text={text_1} />
-    </main>
+      <main>
+        <div className=" mt-20">
+          {/* Title */}
+          <h1 className="text-[#3F51B5] text-center font-inter font-bold">
+            <a href="https://www.legislature.ai" target="_blank">
+              Legislature
+            </a>
+          </h1>
+        </div>
+        <ProjectItem image={LegisLogo} alt="" text={text_1} />
+      </main>
+    </>
   );
 }

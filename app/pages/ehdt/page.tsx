@@ -30,20 +30,21 @@ export default function Ehdt() {
   </a>`;
 
   return (
-    <main>
+    <>
       <Navbar />
+      <main>
+        <div className=" mt-20">
+          {/* Title */}
+          <h1 className="text-[#3F51B5]  text-center font-inter font-bold">
+            Enhancing Computer Aided Design
+          </h1>
+        </div>
 
-      <div className=" mt-20">
-        {/* Title */}
-        <h1 className="text-[#3F51B5]  text-center font-inter font-bold">
-          Enhancing Computer Aided Design
-        </h1>
-      </div>
-
-      <>
-        <ProjectItem image={irec_1} alt="" text={text_1} />
-        <ProjectItem image={irec_2} alt="" text={text_2} />
-      </>
-    </main>
+        <>
+          <ProjectItem image={irec_1} alt="" text={text_1} />
+          <ProjectItem image={irec_2} alt="" text={text_2} />
+        </>
+      </main>
+    </>
   );
 }
