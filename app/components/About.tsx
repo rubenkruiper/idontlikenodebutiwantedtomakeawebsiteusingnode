@@ -14,7 +14,7 @@ export function About() {
         {/* Text 'About section' */}
         <div className="flex  flex-col w-3/4 text-[#300000] font-plusjakarta whitespace-pre-line px-20 gap-y-5 line-clamp-4">
           <div>
-            <h1 className="text-[#3F51B5]  text-center font-inter font-bold text-center text-[20px] ">
+            <h1 className="text-[#3F51B5]  text-center font-inter font-bold text-[20px] ">
               About
             </h1>
           </div>
