@@ -14,7 +14,7 @@ export function ProjectImage(props: ProjImg) {
   };
 
   return (
-    <section className="flex w-1/2 select-none items-center justify-center">
+    <section className="flex py-5 px-5 md:px-0 select-none items-center justify-center">
       <div
         onClick={() => setIsOpen((prev) => !prev)}
         className="hover:scale-105"
@@ -30,11 +30,12 @@ export function ProjectImage(props: ProjImg) {
 export function ProjectText(prop: ProjText) {
   // conver text to HTML
   const paragraphs: string[] = prop.text.split("###");
+  // Prepare the HTML tags for the paragraphs
   const htmlParagraphs = paragraphs.map((text, index) => {
     return (
       <p
         key={index}
-        className="text-[#300000] text-sm font-plusjakarta px-20"
+        className="text-[#300000] text-sm font-plusjakarta md:px-20 px-3"
         dangerouslySetInnerHTML={{ __html: text }}
       />
     );
@@ -62,8 +63,8 @@ export function ProjectItem({
   const currentText: ProjText = { text: text };
 
   return (
-    <section className="flex flex-col pt-4 lg:px-80">
-      <div className="flex float-start w-full ">
+    <section className="flex md:flex-col p-4 lg:px-80">
+      <div className="md:flex float-start w-full ">
         <ProjectImage {...currentImage} />
         <ProjectText {...currentText} />
       </div>

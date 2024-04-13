@@ -12,9 +12,9 @@ const myBullets = [
 
 export function Bullets() {
   return (
-    <div className="flex text-sm flex-col text-[#300000] font-plusjakarta whitespace-pre-line gap-y-5">
-      <div className=" w-auto bg-gray-100 rounded-2xl">
-        <ul className="list-none list-inside space-y-2 text-[#300000] p-5 mx-5">
+    <div className="max-w-[975px] my-5 text-[#300000] font-plusjakarta whitespace-pre-line ">
+      <div className="w-auto bg-gray-100 rounded-2xl mx-2">
+        <ul className="list-none list-inside space-y-2 text-[#300000] gap-y-5 p-5 mx-5">
           <li>
             Before co-founding{" "}
             <a

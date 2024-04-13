@@ -35,7 +35,7 @@ export default function Ehdt() {
 
       <div className=" mt-20">
         {/* Title */}
-        <h1 className="text-[#3F51B5]  text-center font-inter font-bold">
+        <h1 className="text-[#3F51B5] text-center font-inter font-bold text-[20px]">
           Enhancing Computer Aided Design
         </h1>
       </div>
