@@ -84,7 +84,7 @@ export default function Irec() {
 
       <div className=" mt-20">
         {/* Title */}
-        <h1 className="text-[#3F51B5] font-inter font-bold text-center">
+        <h1 className="text-[#3F51B5] font-inter font-bold text-center text-[20px]">
           Intelligent Regulatory Compliance
         </h1>
       </div>

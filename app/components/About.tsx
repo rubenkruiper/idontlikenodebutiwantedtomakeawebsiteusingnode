@@ -4,17 +4,20 @@ import { Bullets } from "./Bullets";
 
 export function About() {
   return (
-    <section id="About" className="flex flex-col pt-4 lg:px-80">
+    <section
+      id="About"
+      className="flex flex-col justify-center items-center mt-10"
+    >
       {/* Image and About */}
-      <div className="flex float-start w-full mt-10 ">
+      <div className="md:flex max-w-[950px] items-center justify-center float-start mx-2">
         {/* Image first */}
-        <div className="flex w-1/4 items-center justify-center">
+        <div className="max-w-[200px] mx-auto">
           <Image src={Me} className="rounded-3xl" alt="Ruben Kruiper" />
         </div>
         {/* Text 'About section' */}
-        <div className="flex  flex-col w-3/4 text-[#300000] font-plusjakarta whitespace-pre-line px-20 gap-y-5 line-clamp-4">
+        <div className="max-w-[750px] text-[#300000] font-plusjakarta whitespace-pre-line px-20 gap-y-5">
           <div>
-            <h1 className="text-[#3F51B5]  text-center font-inter font-bold text-[20px] ">
+            <h1 className="text-[#3F51B5] text-center font-inter font-bold text-[20px] pt-2 ">
               About
             </h1>
           </div>
@@ -50,10 +53,10 @@ export function About() {
           </p>
         </div>
       </div>
-      <div className="my-5">
-        {/* Bullets */}
-        <Bullets />
-      </div>
+
+      {/* Bullets */}
+      <Bullets />
+
       <div className="flex-1"></div>
     </section>
   );

@@ -28,7 +28,7 @@ export default function Legislature() {
 
       <div className=" mt-20">
         {/* Title */}
-        <h1 className="text-[#3F51B5] text-center font-inter font-bold">
+        <h1 className="text-[#3F51B5] text-center font-inter font-bold text-[20px]">
           <a href="https://www.legislature.ai" target="_blank">
             Legislature
           </a>
