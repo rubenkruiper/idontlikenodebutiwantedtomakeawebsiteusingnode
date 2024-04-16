@@ -14,12 +14,9 @@ export function ProjectImage(props: ProjImg) {
   };
 
   return (
-    <section className="flex py-5 px-5 md:px-0 select-none items-center justify-center">
-      <div
-        onClick={() => setIsOpen((prev) => !prev)}
-        className="hover:scale-105"
-      >
-        <Image src={props.image} alt={props.alt} />
+    <section className="flex items-center justify-center select-none lg:px-0 lg:py-0 md:px-20 md:py-10 py-3 px-3 ">
+      <div onClick={() => setIsOpen((prev) => !prev)}>
+        <Image src={props.image} alt={props.alt} className="hover:scale-105" />
       </div>
 
       {isOpen && <ImageModal props={modalProps} />}
@@ -35,14 +32,14 @@ export function ProjectText(prop: ProjText) {
     return (
       <p
         key={index}
-        className="text-[#300000] text-sm font-plusjakarta md:px-20 px-3"
+        className="text-[#300000] text-sm font-plusjakarta  px-3"
         dangerouslySetInnerHTML={{ __html: text }}
       />
     );
   });
 
   return (
-    <div className="grid grid-cols-1 w-full  gap-y-5">
+    <div className="w-full gap-y-5">
       {htmlParagraphs.map((item, index) => (
         <div key={index}>{item}</div>
       ))}
@@ -63,11 +60,9 @@ export function ProjectItem({
   const currentText: ProjText = { text: text };
 
   return (
-    <section className="flex md:flex-col p-4 lg:px-80">
-      <div className="md:flex float-start w-full ">
-        <ProjectImage {...currentImage} />
-        <ProjectText {...currentText} />
-      </div>
+    <section className="grid grid-cols-1 lg:grid-cols-2 p-4 lg:px-80">
+      <ProjectImage {...currentImage} />
+      <ProjectText {...currentText} />
     </section>
   );
 }
