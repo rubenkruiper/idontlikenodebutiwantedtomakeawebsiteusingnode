@@ -20,8 +20,8 @@ export function Bullets() {
             Processing applications to solve domain-specific problems, for more
             details see the projects listed below. My PhD focused on
             cross-domain information transfer between biology and engineering.
-            And during my postdoc I worked towards the semantic parsing of
-            building regulations.
+            During my postdoc I worked towards the semantic parsing of building
+            regulations.
           </li>
 
           {myBullets.map((item, index) => (
