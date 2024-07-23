@@ -38,8 +38,8 @@ export function About() {
             outcomes dramatically for both insurance providers and claimants.
             This means I get to work on challenging problems, ranging from
             text-to-KG and Information Retrieval, over a variety of input types
-            -- structured/unstructured data, images, medical domain texts, legal
-            texts, and so on.
+            and domains.
+            <br />
           </p>
           <p>
             I get excited about creative projects and technology that aim to

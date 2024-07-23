@@ -14,6 +14,7 @@ export default function Irec() {
   whether a building or building product complies with the relevant regulations. In the I-ReC
   project I worked towards decomposing and resolving both of these problems.
   ###
+  <br>>
   The I-ReC project was a collaboration between
   <a class="text-[#3F51B5] hover:-hue-rotate-180" href="https://hw.ac.uk/" target="_blank">
   Heriot-Watt University (HWU)</a>,
@@ -28,7 +29,7 @@ export default function Irec() {
   'Transforming Construction Challenge'<a/>
   <br>>
   <a class="text-[#3F51B5] hover:-hue-rotate-180" href="https://www.sciencedirect.com/science/article/pii/S147403462400301X" target="_blank">
-      &#128195; Journal article describing the envisioned strategy to make ACC possible, as well as our work done in this direction (Advanced Engineering Informatics, 2024)
+      &#128195; Journal article on envisioned strategy towards ACC and work in this direction (Advanced Engineering Informatics, 2024)
   </a>
   `;
   const text_2 = `Designed and developed a passage retrieval system over building regulations in PDF format. This proof-of-concept systems relies on work described below 
