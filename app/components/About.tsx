@@ -25,18 +25,21 @@ export function About() {
             <b className="flex w-full ">Hi, I'm Ruben Kruiper</b>
           </p>
           <p>
-            I am currently working on{" "}
+            I am currently working at{" "}
             <a
               className="text-[#3F51B5] hover:-hue-rotate-180"
-              href="https://www.legislature.ai"
+              href="https://claraanalytics.com/"
               target="_blank"
             >
-              Legislature.AI
+              Clara Analytics
             </a>{" "}
-            <code>&#8212;</code> a tracking tool for legislation that is
-            uniquely focused on local governments. Our aim is for you to quickly
-            understand the impacts of proposed legislative changes, and expand
-            your local political horizon.
+            as a senior NLP data scientist. Clara Analytics' mission is to
+            empower insurance claims managers and improve the processing and
+            outcomes dramatically for both insurance providers and claimants.
+            This means I get to work on challenging problems, ranging from
+            text-to-KG and Information Retrieval, over a variety of input types
+            -- structured/unstructured data, images, medical domain texts, legal
+            texts, and so on.
           </p>
           <p>
             I get excited about creative projects and technology that aim to

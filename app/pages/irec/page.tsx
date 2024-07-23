@@ -25,7 +25,12 @@ export default function Irec() {
   Construction Innovation Hub</a>. The project was part of research towards an online
   compliance tool as part of the UK government's
   <a class="text-[#3F51B5] hover:-hue-rotate-180" href="https://www.ukri.org/what-we-offer/browse-our-areas-of-investment-and-support/transforming-construction/" target="_blank">
-  'Transforming Construction Challenge'<a/>`;
+  'Transforming Construction Challenge'<a/>
+  <br>>
+  <a class="text-[#3F51B5] hover:-hue-rotate-180" href="https://www.sciencedirect.com/science/article/pii/S147403462400301X" target="_blank">
+      &#128195; Journal article describing the envisioned strategy to make ACC possible, as well as our work done in this direction (Advanced Engineering Informatics, 2024)
+  </a>
+  `;
   const text_2 = `Designed and developed a passage retrieval system over building regulations in PDF format. This proof-of-concept systems relies on work described below 
   (text-to-KG and SPaR.txt). Evaluation relies on a carefully crafted dataset, based on thorough end-user interviews that were conducted in collaboration with 
   <a class="text-[#3F51B5] hover:-hue-rotate-180" href="https://www.bimacademy.global/" target="_blank">BIM academy</a>. 

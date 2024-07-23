@@ -16,18 +16,12 @@ export function Bullets() {
       <div className="w-auto bg-gray-100 rounded-2xl mx-2">
         <ul className="list-none list-inside space-y-2 text-[#300000] gap-y-5 p-5 mx-5">
           <li>
-            Before co-founding{" "}
-            <a
-              href="https://www.legislature.ai"
-              className="text-[#3F51B5] hover:-hue-rotate-180"
-              target="_blank"
-            >
-              Legislature.AI
-            </a>{" "}
-            I researched Natural Language Processing applications in academia
-            for 7+ years. In the past few years I specifically focussed on
-            semantic parsing of building regulations. You can find more details
-            and publications on the research topics I worked on below.
+            My academic research focused on developing Natural Language
+            Processing applications to solve domain-specific problems, for more
+            details see the projects listed below. My PhD focused on
+            cross-domain information transfer between biology and engineering.
+            And during my postdoc I worked towards the semantic parsing of
+            building regulations.
           </li>
 
           {myBullets.map((item, index) => (
