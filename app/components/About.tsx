@@ -19,7 +19,7 @@ export function About() {
             </h1>
           </div>
           <p className="text-start">
-            <b className="flex w-full ">Hi, I'm Ruben Kruiper</b>
+            <b className="flex w-full ">Hi, I&apos;m Ruben Kruiper</b>
           </p>
           <p>
             I am currently working on{" "}
