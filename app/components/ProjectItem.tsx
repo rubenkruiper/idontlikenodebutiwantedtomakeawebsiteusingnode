@@ -9,9 +9,10 @@ export type ItemProps = {
 export function ProjectItem(props: ItemProps) {
   // conver text to HTML
   const paragraphs: string[] = props.text.split("###");
-  const html_paragraphs = paragraphs.map((text) => {
+  const html_paragraphs = paragraphs.map((text, index) => {
     return (
       <p
+        key={index}
         className="text-[#300000] text-sm font-plusjakarta px-20"
         dangerouslySetInnerHTML={{ __html: text }}
       />
@@ -31,9 +32,7 @@ export function ProjectItem(props: ItemProps) {
         </div>
         {/* Text 'About section' */}
         <div className="grid grid-cols-1 w-full  gap-y-5">
-          {html_paragraphs.map((item, index) => (
-            <div key={index}>{item}</div>
-          ))}
+          {html_paragraphs}
         </div>
       </div>
     </div>
