@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Most likely to… (TV)</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="tv">
+  <p id="notice" role="status"></p>
+
+  <form id="setup" hidden>
+    <h1>Most likely to…</h1>
+    <div class="columns">
+      <label>Players, one per line
+        <textarea id="players" rows="10" autocomplete="off"></textarea>
+      </label>
+      <label>Dogs, one per line
+        <textarea id="dogs" rows="10" autocomplete="off"></textarea>
+      </label>
+    </div>
+    <p id="setup-error" role="alert"></p>
+    <button class="main">Create game</button>
+  </form>
+
+  <main id="stage" hidden></main>
+
+  <nav id="controls" hidden>
+    <button id="back" type="button">Back</button>
+    <button id="manual" type="button">Enter votes by hand</button>
+    <button id="next" type="button" class="main">Next</button>
+  </nav>
+
+  <dialog id="manual-dialog">
+    <form method="dialog">
+      <h2>Enter votes by hand</h2>
+      <div id="manual-rows"></div>
+      <button value="cancel">Cancel</button>
+      <button value="save" class="main">Save votes</button>
+    </form>
+  </dialog>
+
+  <script src="qrcode.js"></script>
+  <script type="module" src="host.js"></script>
+</body>
+</html>

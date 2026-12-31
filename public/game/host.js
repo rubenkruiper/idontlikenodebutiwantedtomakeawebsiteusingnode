@@ -1,0 +1,329 @@
+import { openStore, isLocal } from "./store.js";
+import { warmups, events, cameos, ending } from "./content.js";
+import { play, tally, pickOne } from "./rules.js";
+
+const $ = (id) => document.getElementById(id);
+const stage = $("stage");
+const SAVED = isLocal ? "most-likely-code-local" : "most-likely-code";
+
+let store, code, game, stopGame = () => {};
+
+function el(tag, content = "", props = {}) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...[content].flat());
+  return node;
+}
+const show = (...nodes) => stage.replaceChildren(...nodes);
+const save = (path, value) =>
+  store.set(`games/${code}/${path}`, value).catch((e) => {
+    console.error(e);
+    $("notice").textContent = "That change was refused by the database. Refresh this page.";
+  });
+
+/* ---------- names and results ---------- */
+
+const nameOf = (id) => game.setup.players[id] ?? game.setup.dogs[id] ?? "?";
+const list = (ids) => new Intl.ListFormat("en").format(ids.map(nameOf));
+// Function replacements, so that a name containing "$&" stays as typed.
+const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, key) => values[key] ?? "");
+
+const result = () =>
+  play({
+    players: Object.keys(game.setup.players),
+    events: events.map((e) => e.id),
+    votes: game.votes,
+    seed: code,
+  });
+const winningDog = () =>
+  nameOf(pickOne(game.votes?.dog, Object.keys(game.setup.dogs), code + "dog"));
+
+/* ---------- the running order ---------- */
+
+const beforeFinale = [
+  { phase: "lobby", draw: drawLobby },
+  ...warmups.flatMap((q, i) => [
+    { phase: "vote", q, label: `Warm-up ${i + 1} of ${warmups.length}`, draw: drawVote },
+    { phase: "reveal", q, draw: drawReveal },
+  ]),
+  ...events.map((q, i) => ({
+    phase: "vote", q, label: `Question ${i + 1} of ${events.length}`, draw: drawVote,
+  })),
+  { phase: "finale", draw: () => show(el("h1", "All votes are in. Ready for the story?")) },
+];
+
+function slides() {
+  if ((game.state?.i ?? 0) < beforeFinale.length - 1) return beforeFinale;
+  const r = result();
+  // The mastermind is a surprise, so is not listed among the cameos.
+  const extras = r.cameos.filter((id) => id !== r.mastermind);
+  const words = {
+    dog: winningDog(),
+    mastermind: r.mastermind ? nameOf(r.mastermind) : "",
+    target: list(r.targets),
+    winner: list(r.winners),
+  };
+  const tied = !r.targets.length;
+  const line = (text) => () => show(el("p", fill(text, words), { className: "story" }));
+  return [
+    ...beforeFinale,
+    ...r.results.map((event, i) => ({ phase: "finale", draw: () => drawEvent(event, events[i]) })),
+    ...(extras.length ? [{ phase: "finale", draw: () => drawCameos(extras) }] : []),
+    { phase: "finale", draw: () => drawScores(r, false) },
+    ...(tied ? ending.tied : ending.twist).map((text) => ({ phase: "finale", draw: line(text) })),
+    {
+      phase: "finale",
+      draw: () => drawScores(r, true, fill(tied ? ending.winTied : ending.win, words)),
+    },
+  ];
+}
+
+function go(step) {
+  if (!game?.setup || $("manual-dialog").open) return;
+  // Reaching the finale adds the story slides, so compute them for the new position.
+  const i = (game.state?.i ?? 0) + step;
+  const slide = slides()[i];
+  if (!slide) return;
+  save("state", { i, phase: slide.phase, q: slide.q?.id ?? null });
+}
+
+/* ---------- screens ---------- */
+
+function drawLobby() {
+  const link = new URL("index.html", location.href);
+  link.search = isLocal ? `?local=1&g=${code}` : `?g=${code}`;
+  const qr = qrcode(0, "M");
+  qr.addData(link.href);
+  qr.make();
+  const picture = el("div", "", { className: "qr" });
+  picture.innerHTML = qr.createSvgTag({ scalable: true, margin: 2 });
+
+  const claims = game.claims || {};
+  const names = el("ul", Object.keys(game.setup.players).map((id) =>
+    el("li", claims[id]
+      ? [`${nameOf(id)} is in `, el("button", "Free name", {
+          type: "button", onclick: () => save(`claims/${id}`, null),
+        })]
+      : `${nameOf(id)}…`, { className: claims[id] ? "in" : "" })
+  ), { className: "names" });
+
+  show(
+    el("h1", "Scan to join"),
+    el("div", [picture, el("div", [
+      el("p", "Then tap your own name."), names,
+      el("p", el("a", link.href, { href: link.href, target: "_blank" })),
+    ])], { className: "columns" })
+  );
+}
+
+function drawVote({ q, label }) {
+  const votes = Object.keys(game.votes?.[q.id] || {});
+  // Votes entered by hand count too, for people without a phone.
+  const expected = new Set([...Object.keys(game.claims || {}), ...votes]).size;
+  const done = expected > 0 && votes.length === expected;
+  show(
+    el("p", label),
+    el("h1", `Most likely to ${q.ask}?`),
+    el("p", done ? "All votes are in!" : `${votes.length} of ${expected} votes in`, { className: "count" })
+  );
+}
+
+function drawVotes(votes = {}) {
+  const { counts } = tally(votes);
+  const order = Object.keys(counts).sort((a, b) => counts[b] - counts[a]);
+  if (!order.length) return el("p", "Nobody voted.");
+  return el("ul", order.map((id) => el("li", [
+    el("strong", `${nameOf(id)}: ${counts[id]}`),
+    el("span", list(Object.keys(votes).filter((voter) => votes[voter] === id))),
+  ])), { className: "votes" });
+}
+
+function drawReveal({ q }) {
+  show(el("h1", `Most likely to ${q.ask}?`), drawVotes(game.votes?.[q.id]));
+}
+
+function drawEvent(event, content) {
+  show(el("div", [
+    el("div", [
+      el("p", `Most likely to ${content.ask}`),
+      el("p", fill(content.story, { name: nameOf(event.winner) }), { className: "story" }),
+    ]),
+    drawVotes(event.votes),
+  ], { className: "columns" }));
+}
+
+function drawCameos(ids) {
+  show(el("h1", "Also starring"), ...ids.map((id, i) =>
+    el("p", fill(cameos[i % cameos.length], { name: nameOf(id) }), { className: "story small" })
+  ));
+}
+
+function drawScores(r, final, heading = "The final scores") {
+  const order = [...r.voters].sort((a, b) => r.scores[b] - r.scores[a]);
+  const rows = order.map((id) => {
+    const out = final && r.targets.includes(id);
+    const won = final && r.winners.includes(id);
+    return el("li", [el("strong", nameOf(id)), el("span", out ? "Eliminated" : String(r.scores[id]))],
+      { className: out ? "out" : won ? "won" : "" });
+  });
+  show(el("h1", heading), el("ol", rows, { className: "scores" }));
+  if (final) stage.append(el("p", [
+    el("button", "Download CSV", { type: "button", onclick: () => downloadCsv(r) }),
+    el("button", "Delete online copy", { type: "button", onclick: clearGame }),
+    el("button", "New game", { type: "button", onclick: () => { if (confirm("Leave this game and set up a new one?")) leave(); } }),
+  ], { className: "actions" }));
+}
+
+/* ---------- record ---------- */
+
+function downloadCsv(r) {
+  const rows = [["question", "voter", "choice", "event winner", "point"]];
+  for (const q of warmups) {
+    const pool = Object.keys(q.pool === "dogs" ? game.setup.dogs : game.setup.players);
+    const votes = game.votes?.[q.id] || {};
+    const winner = nameOf(pickOne(votes, pool, code + q.id));
+    for (const id in votes) rows.push([`Warm-up: ${q.ask}`, nameOf(id), nameOf(votes[id]), winner, 0]);
+  }
+  r.results.forEach((event, i) => {
+    for (const id in event.votes)
+      rows.push([events[i].ask, nameOf(id), nameOf(event.votes[id]), nameOf(event.winner),
+        event.scorers.includes(id) ? 1 : 0]);
+  });
+  const csv = rows.map((row) => row.map((v) => `"${String(v).replaceAll('"', '""')}"`).join(",")).join("\r\n");
+  // The leading mark makes Excel read accents correctly.
+  const url = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv" }));
+  el("a", "", { href: url, download: "most-likely-to.csv" }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+async function clearGame() {
+  if (!confirm("Delete all names and votes from the online database? Download the CSV first if you want to keep them.")) return;
+  stopGame(); // otherwise the deletion looks like a game that went missing
+  try {
+    await store.set(`games/${code}`, null);
+    leave();
+    $("notice").textContent = "Online copy deleted.";
+  } catch (e) {
+    console.error(e);
+    openGame(code);
+    $("notice").textContent = "Deleting failed. Check the connection and try again.";
+  }
+}
+
+function leave() {
+  stopGame();
+  localStorage.removeItem(SAVED);
+  code = game = undefined;
+  render();
+}
+
+/* ---------- votes by hand ---------- */
+
+function openManual() {
+  const slide = slides()[game.state?.i ?? 0];
+  const votes = game.votes?.[slide.q.id] || {};
+  const options = slide.q.pool === "dogs" ? game.setup.dogs : game.setup.players;
+  // Existing votes stay hidden: the TV must not give them away.
+  $("manual-rows").replaceChildren(...Object.keys(game.setup.players).map((id) =>
+    votes[id]
+      ? el("p", `${nameOf(id)}: already voted`)
+      : el("label", [nameOf(id), el("select", [
+          new Option("No vote", ""),
+          ...Object.entries(options).map(([choice, name]) => new Option(name, choice)),
+        ], { name: id })])
+  ));
+  const dialog = $("manual-dialog");
+  dialog.returnValue = "";
+  dialog.onclose = () => {
+    if (dialog.returnValue !== "save") return;
+    for (const select of dialog.querySelectorAll("select"))
+      if (select.value) save(`votes/${slide.q.id}/${select.name}`, select.value);
+  };
+  dialog.showModal();
+}
+
+/* ---------- setup and start ---------- */
+
+const lines = (id) => $(id).value.split("\n").map((s) => s.trim()).filter(Boolean);
+const keyed = (prefix, names) => Object.fromEntries(names.map((name, i) => [prefix + i, name]));
+
+$("setup").onsubmit = async (event) => {
+  event.preventDefault();
+  const players = lines("players");
+  const dogs = lines("dogs");
+  const lower = players.map((n) => n.toLowerCase());
+  const problem =
+    players.length < 3 ? "Add at least three players." :
+    !dogs.length ? "Add at least one dog." :
+    new Set(lower).size < lower.length ? "Two players have the same name. Add an initial." : "";
+  $("setup-error").textContent = problem;
+  if (problem) return;
+
+  const button = event.submitter;
+  if (button) button.disabled = true;
+  try {
+    // No vowels or lookalikes, so a code never spells anything.
+    const letters = "bcdfghjkmnpqrstvwxz23456789";
+    const fresh = Array.from(crypto.getRandomValues(new Uint32Array(8)), (n) => letters[n % letters.length]).join("");
+    await store.set(`games/${fresh}/host`, store.uid);
+    await store.set(`games/${fresh}/setup`, { players: keyed("p", players), dogs: keyed("d", dogs) });
+    await store.set(`games/${fresh}/state`, { i: 0, phase: "lobby" });
+    localStorage.setItem(SAVED, fresh);
+    openGame(fresh);
+  } catch (e) {
+    console.error(e);
+    $("setup-error").textContent = "Couldn't create the game. Check the connection and the Firebase rules.";
+  }
+  if (button) button.disabled = false;
+};
+
+function openGame(which) {
+  code = which;
+  const failed = (e) => {
+    console.error(e);
+    leave();
+    $("notice").textContent = "The previous game could not be opened.";
+  };
+  stopGame = store.watch(`games/${code}`, (value) => {
+    if (!value?.setup) return failed(new Error("Game not found"));
+    game = value;
+    render();
+  }, failed);
+}
+
+function render() {
+  const playing = Boolean(game?.setup);
+  $("setup").hidden = playing;
+  stage.hidden = $("controls").hidden = !playing;
+  if (!playing) return;
+  const all = slides();
+  const i = game.state?.i ?? 0;
+  const slide = all[i];
+  slide.draw(slide);
+  $("back").disabled = i === 0;
+  $("next").disabled = i === all.length - 1;
+  $("manual").hidden = slide.phase !== "vote";
+}
+
+$("next").onclick = () => go(1);
+$("back").onclick = () => go(-1);
+$("manual").onclick = openManual;
+addEventListener("keydown", (e) => {
+  if (e.repeat) return;
+  if (e.key === "ArrowRight" || e.key === "PageDown") go(1);
+  if (e.key === "ArrowLeft" || e.key === "PageUp") go(-1);
+});
+
+try {
+  store = await openStore();
+  store.online((on) => {
+    $("notice").textContent = isLocal
+      ? "Test mode: only tabs in this browser can join."
+      : on ? "" : "Offline. You can still enter votes by hand and finish the game.";
+  });
+  const saved = localStorage.getItem(SAVED);
+  if (saved) openGame(saved);
+  else render();
+} catch (e) {
+  console.error(e);
+  $("notice").textContent = "Can't connect to the database. Check the internet connection and refresh.";
+}

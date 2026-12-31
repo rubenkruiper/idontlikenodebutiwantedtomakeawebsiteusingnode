@@ -1,0 +1,47 @@
+/* Plain, readable layout. The real look comes in step 4 of the plan. */
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+body { margin: 0; font: 18px/1.45 system-ui, sans-serif; color: #161616; background: #fff; overflow-wrap: anywhere; }
+h1 { line-height: 1.1; margin: 0 0 .6em; }
+button, select, textarea { font: inherit; }
+button { min-height: 48px; padding: .4em 1em; border: 2px solid #161616; border-radius: 8px; background: #fff; color: #161616; cursor: pointer; }
+button.main, button[aria-pressed=true] { background: #161616; color: #fff; }
+button:disabled { opacity: .4; cursor: default; }
+:focus-visible { outline: 4px solid #2a6fdb; outline-offset: 2px; }
+[role=alert] { color: #b00020; font-weight: 600; }
+
+/* Phone */
+.phone { padding: 24px 16px; max-width: 520px; margin: auto; }
+.phone h1 { font-size: 30px; }
+.choices { display: grid; gap: 10px; }
+.choices button { min-height: 56px; font-size: 20px; }
+.who { margin: 0 0 8px; font-weight: 600; }
+
+/* TV */
+.tv { min-height: 100vh; display: flex; flex-direction: column; padding: 2vw 4vw; font-size: clamp(18px, 1.8vw, 36px); }
+.tv h1 { font-size: clamp(34px, 4.6vw, 92px); }
+#notice { margin: 0; min-height: 1.45em; font-size: 16px; }
+#stage { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+#controls { display: flex; gap: 12px; font-size: 18px; }
+#controls #next { margin-left: auto; }
+.columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 4vw; align-items: center; }
+#setup label { display: block; }
+#setup textarea { display: block; width: 100%; padding: 12px; border: 2px solid #161616; border-radius: 8px; }
+.qr svg { display: block; width: min(100%, 55vh); height: auto; }
+ul, ol { list-style: none; margin: 0; padding: 0; }
+.names li { padding: .15em 0; color: #666; }
+.names .in { color: #161616; font-weight: 600; }
+.names button { min-height: 32px; padding: 0 .6em; font-size: 14px; }
+.count { font-size: 1.6em; font-weight: 600; }
+.story { font-size: 1.7em; line-height: 1.3; margin: 0; }
+.story.small { font-size: 1.2em; margin-bottom: .6em; }
+.votes li { padding: .3em 0; border-bottom: 1px solid #ccc; }
+.votes strong, .votes span { display: block; }
+.scores { width: 100%; max-width: 900px; }
+.scores li { display: flex; justify-content: space-between; gap: 1em; padding: .2em .4em; border-bottom: 1px solid #ccc; }
+.scores .out strong { text-decoration: line-through; }
+.scores .won { background: #161616; color: #fff; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; font-size: 18px; }
+dialog { border: 2px solid #161616; border-radius: 8px; padding: 24px; width: min(560px, 92vw); font-size: 18px; }
+dialog label, dialog p { display: flex; justify-content: space-between; gap: 1em; margin: 0 0 10px; }
+dialog select { min-height: 44px; }
