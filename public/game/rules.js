@@ -27,6 +27,14 @@ export function pickOne(votes, pool, seed) {
   return pickRandom(top.length ? top : pool, seed);
 }
 
+// The winner of a question and the runner-up (null if there is nobody else).
+export function pickTwo(votes = {}, pool, seed) {
+  const first = pickOne(votes, pool, seed);
+  const rest = pool.filter((id) => id !== first);
+  const others = Object.fromEntries(Object.entries(votes).filter(([, id]) => id !== first));
+  return [first, rest.length ? pickOne(others, rest, seed) : null];
+}
+
 // players: [id], events: [eventId] in story order, votes: { eventId: { voterId: choiceId } }
 export function play({ players, events, votes = {}, seed = "" }) {
   const parts = Object.fromEntries(players.map((p) => [p, 0]));
@@ -57,18 +65,31 @@ export function play({ players, events, votes = {}, seed = "" }) {
   const winners = rest.filter((p) => scores[p] === second);
 
   const cameos = players.filter((p) => parts[p] === 0);
-  const free = (p) => !targets.includes(p);
-  const ranked = (ids, value) => {
-    const high = Math.max(...ids.map(value));
-    return pickRandom(ids.filter((p) => value(p) === high), seed + "mastermind");
-  };
-  let mastermind = null;
-  if (!allTied) {
-    const freeCameos = cameos.filter(free);
-    mastermind = freeCameos.length
-      ? ranked(freeCameos, (p) => (voters.includes(p) ? scores[p] : -1))
-      : ranked(players.filter(free), (p) => parts[p]);
-  }
+  return { results, parts, scores, voters, cameos, targets, winners };
+}
 
-  return { results, parts, scores, voters, cameos, targets, winners, mastermind };
+// jail: { team: [eventId], free: [eventId] }. One free part outweighs any team part.
+export function inJail(player, winners, jail) {
+  const won = (ids) => ids.some((id) => winners[id] === player);
+  return won(jail.team) && !won(jail.free);
+}
+
+// Fills in the names in one story passage.
+//   {name}                the winner of this event
+//   {plan}                the winner of the event with id "plan"
+//   {plan|*’s|their own}  "Sam’s", or "their own" if this event has the same winner
+// winners: { eventId: playerId }
+export function tell(event, winners, nameOf, jail) {
+  const me = winners[event.id];
+  let story = event.story;
+  if (event.same && winners[event.same.as] === me) story = event.same.story;
+  else if (event.jailed && inJail(me, winners, jail)) story = event.jailed;
+  return story.replace(
+    /\{(\w+)(?:\|([^|}]*)\|([^}]*))?\}/g,
+    (_, id, other = "*", own = "*") => {
+      const who = id === "name" ? me : winners[id];
+      const text = id !== "name" && who === me ? own : other;
+      return text.replace("*", () => nameOf(who));
+    }
+  );
 }

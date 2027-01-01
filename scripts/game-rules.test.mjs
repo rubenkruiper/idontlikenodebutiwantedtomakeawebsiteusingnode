@@ -1,7 +1,8 @@
 // Run with: node --test scripts/game-rules.test.mjs
 import test from "node:test";
 import assert from "node:assert/strict";
-import { play, tally, pickOne } from "../public/game/rules.js";
+import { play, tally, pickOne, pickTwo, tell, inJail } from "../public/game/rules.js";
+import { events as story, jail, cameos, ending } from "../public/game/content.js";
 
 const players = ["a", "b", "c", "d"];
 
@@ -43,7 +44,7 @@ test("top scorer is the target and the runner-up wins", () => {
   assert.deepEqual(r.winners, ["b", "c", "d"]);
 });
 
-test("a cameo player on the top score is the target, not the mastermind", () => {
+test("a player without a part can be the target too", () => {
   const r = play({
     players, events: ["e1", "e2"],
     votes: { e1: { a: "b", b: "b", c: "c", d: "b" }, e2: { a: "b", b: "c", c: "b", d: "c" , },
@@ -52,19 +53,12 @@ test("a cameo player on the top score is the target, not the mastermind", () => 
   // e2 ties b and c, so a, b and d all score twice; only c is not a target.
   assert.deepEqual(r.targets, ["a", "b", "d"]);
   assert.ok(r.cameos.includes("a"));
-  assert.equal(r.mastermind, "c");
   assert.deepEqual(r.winners, ["c"]);
 });
 
-test("a free cameo player is the mastermind", () => {
-  const r = play({ players, events: ["e"], votes: { e: { a: "b", b: "b", c: "b", d: "a" } } });
-  assert.equal(r.mastermind, "d");
-});
-
-test("everyone tied: no target or mastermind, everyone wins", () => {
+test("everyone tied: no target, everyone wins", () => {
   const r = play({ players, events: ["e"], votes: { e: { a: "a", b: "a", c: "a", d: "a" } } });
   assert.deepEqual(r.targets, []);
-  assert.equal(r.mastermind, null);
   assert.deepEqual(r.winners, players);
 });
 
@@ -91,9 +85,64 @@ test("random games always keep the plan's promises", () => {
         if (Math.random() < 0.9) votes[e][p] = players[Math.floor(Math.random() * 4)];
     }
     const r = play({ players, events, votes, seed: String(i) });
-    assert.ok(!r.targets.includes(r.mastermind));
     assert.ok(r.winners.every((w) => !r.targets.includes(w)));
     if (r.voters.length) assert.ok(r.winners.length > 0);
-    if (r.targets.length) assert.ok(r.mastermind);
   }
+});
+
+test("a passage can mention the winner of an earlier event", () => {
+  const event = { id: "x", story: "{name} finds {plan|*’s|their own} map. {plan} waves." };
+  const nameOf = (id) => ({ a: "Ann", b: "B$&n" })[id];
+  assert.equal(tell(event, { x: "a", plan: "b" }, nameOf), "Ann finds B$&n’s map. B$&n waves.");
+  assert.equal(tell(event, { x: "a", plan: "a" }, nameOf), "Ann finds their own map. Ann waves.");
+});
+
+test("the real story only mentions earlier events, and every name gets filled in", () => {
+  story.forEach((event, i) => {
+    const earlier = story.slice(0, i).map((e) => e.id);
+    if (event.same) assert.ok(earlier.includes(event.same.as), event.id);
+    for (const text of [event.story, event.same?.story ?? "", event.jailed ?? ""])
+      for (const [, id] of text.matchAll(/\{(\w+)/g))
+        assert.ok(id === "name" || earlier.includes(id), `${event.id} mentions ${id}`);
+    for (const everyone of [(e) => e.id, () => "one"]) {
+      const winners = Object.fromEntries(story.map((e) => [e.id, everyone(e)]));
+      const told = tell(event, winners, (id) => `<${id}>`, jail);
+      assert.doesNotMatch(told, /[{}|*]|undefined/, event.id);
+    }
+  });
+});
+
+test("jail: team parts lock you up, unless you escaped or have a badge", () => {
+  const cell = { team: ["thief", "snack"], free: ["chase", "catch"] };
+  assert.equal(inJail("a", { thief: "a", chase: "b" }, cell), true);
+  assert.equal(inJail("a", { thief: "a", chase: "a" }, cell), false);
+  assert.equal(inJail("a", { snack: "a", catch: "a" }, cell), false);
+  assert.equal(inJail("a", { stolen: "a", thief: "b" }, cell), false);
+
+  const ids = story.map((e) => e.id);
+  for (const id of [...jail.team, ...jail.free]) assert.ok(ids.includes(id), id);
+  const bail = story.find((e) => e.id === "bail");
+  const others = Object.fromEntries(ids.map((id) => [id, "x"]));
+  const told = (extra) => tell(bail, { ...others, bail: "a", ...extra }, (id) => id, jail);
+  assert.doesNotMatch(told({}), /Tiny/);
+  assert.match(told({ thief: "a" }), /Tiny/);
+  assert.doesNotMatch(told({ thief: "a", chase: "a" }), /Tiny/);
+});
+
+test("the two dogs are the winner and the runner-up, and never the same", () => {
+  assert.deepEqual(pickTwo({ a: "x", b: "x", c: "z" }, ["x", "y", "z"], "s"), ["x", "z"]);
+  assert.deepEqual(pickTwo({ a: "x" }, ["x", "y"], "s"), ["x", "y"]);
+  const [first, second] = pickTwo({ a: "x", b: "y" }, ["x", "y"], "s");
+  assert.notEqual(first, second);
+  assert.deepEqual(pickTwo({}, ["x"], "s"), ["x", null]);
+});
+
+test("cameos and the ending only use names the game knows", () => {
+  const known = [...story.map((e) => e.id), "dog", "otherDog", "target", "winner"];
+  const texts = [ending.note, ending.question, ending.questionSame,
+    ...Object.values(ending.takedown), ...Object.values(ending.win)];
+  for (const [list, extra] of [[cameos, ["name"]], [texts, []]])
+    for (const text of list)
+      for (const [, id] of text.matchAll(/\{(\w+)/g))
+        assert.ok([...known, ...extra].includes(id), `unknown ${id}: ${text}`);
 });

@@ -1,6 +1,6 @@
 import { openStore, isLocal } from "./store.js";
-import { warmups, events, cameos, ending } from "./content.js";
-import { play, tally, pickOne } from "./rules.js";
+import { warmups, events, jail, cameos, ending } from "./content.js";
+import { play, tally, pickOne, pickTwo, tell } from "./rules.js";
 
 const $ = (id) => document.getElementById(id);
 const stage = $("stage");
@@ -13,6 +13,8 @@ function el(tag, content = "", props = {}) {
   node.append(...[content].flat());
   return node;
 }
+// Long lists get a more compact layout, so 14 players still fit on the TV.
+const listClass = (name, items) => (items.length > 7 ? `${name} many` : name);
 const show = (...nodes) => stage.replaceChildren(...nodes);
 const save = (path, value) =>
   store.set(`games/${code}/${path}`, value).catch((e) => {
@@ -24,8 +26,6 @@ const save = (path, value) =>
 
 const nameOf = (id) => game.setup.players[id] ?? game.setup.dogs[id] ?? "?";
 const list = (ids) => new Intl.ListFormat("en").format(ids.map(nameOf));
-// Function replacements, so that a name containing "$&" stays as typed.
-const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, key) => values[key] ?? "");
 
 const result = () =>
   play({
@@ -34,9 +34,6 @@ const result = () =>
     votes: game.votes,
     seed: code,
   });
-const winningDog = () =>
-  nameOf(pickOne(game.votes?.dog, Object.keys(game.setup.dogs), code + "dog"));
-
 /* ---------- the running order ---------- */
 
 const beforeFinale = [
@@ -54,26 +51,38 @@ const beforeFinale = [
 function slides() {
   if ((game.state?.i ?? 0) < beforeFinale.length - 1) return beforeFinale;
   const r = result();
-  // The mastermind is a surprise, so is not listed among the cameos.
-  const extras = r.cameos.filter((id) => id !== r.mastermind);
-  const words = {
-    dog: winningDog(),
-    mastermind: r.mastermind ? nameOf(r.mastermind) : "",
-    target: list(r.targets),
-    winner: list(r.winners),
-  };
-  const tied = !r.targets.length;
-  const line = (text) => () => show(el("p", fill(text, words), { className: "story" }));
+  const winners = Object.fromEntries(r.results.map((e) => [e.id, e.winner]));
+  const [dog, otherDog] = pickTwo(game.votes?.dog, Object.keys(game.setup.dogs), code + "dog");
+  // Lets the ending and cameos mention the dogs and everyone who won an event.
+  const say = (text, who) => tell(
+    { id: "who", story: text }, { ...winners, dog, otherDog: otherDog ?? dog, who }, nameOf, jail);
+  const how = r.targets.length > 1 ? "several" : r.targets.length ? "one" : "nobody";
+  const groups = (text) => text
+    .replaceAll("{target}", () => list(r.targets)).replaceAll("{winner}", () => list(r.winners));
+  const passage = (text, extra) => ({
+    phase: "finale",
+    draw: () => show(...[el("p", say(groups(text)), { className: "story" }), extra?.()].filter(Boolean)),
+  });
+
+  const story = r.results.map((event, i) => ({
+    phase: "finale", draw: () => drawEvent(event, events[i], winners),
+  }));
+  // Cameos come before the last event, which leads straight into the ending.
+  if (r.cameos.length) story.splice(-1, 0, {
+    phase: "finale",
+    draw: () => show(el("h1", "Meanwhile…"), ...r.cameos.map((id, i) =>
+      el("p", say(cameos[i % cameos.length], id), { className: "story small" }))),
+  });
+  const samePerson = winners.agent === winners.forgets;
   return [
     ...beforeFinale,
-    ...r.results.map((event, i) => ({ phase: "finale", draw: () => drawEvent(event, events[i]) })),
-    ...(extras.length ? [{ phase: "finale", draw: () => drawCameos(extras) }] : []),
-    { phase: "finale", draw: () => drawScores(r, false) },
-    ...(tied ? ending.tied : ending.twist).map((text) => ({ phase: "finale", draw: line(text) })),
-    {
-      phase: "finale",
-      draw: () => drawScores(r, true, fill(tied ? ending.winTied : ending.win, words)),
-    },
+    ...story,
+    passage(ending.note),
+    passage(samePerson ? ending.questionSame : ending.question),
+    { phase: "finale", draw: () => drawScores(r) },
+    passage(ending.takedown[how], () => how !== "nobody" && scoreList(r, r.targets, true)),
+    { phase: "finale", draw: () => drawScores(r, groups(
+      ending.win[how === "nobody" ? "everyone" : r.winners.length > 1 ? "several" : "one"])) },
   ];
 }
 
@@ -104,7 +113,7 @@ function drawLobby() {
           type: "button", onclick: () => save(`claims/${id}`, null),
         })]
       : `${nameOf(id)}…`, { className: claims[id] ? "in" : "" })
-  ), { className: "names" });
+  ), { className: listClass("names", Object.keys(game.setup.players)) });
 
   show(
     el("h1", "Scan to join"),
@@ -134,39 +143,39 @@ function drawVotes(votes = {}) {
   return el("ul", order.map((id) => el("li", [
     el("strong", `${nameOf(id)}: ${counts[id]}`),
     el("span", list(Object.keys(votes).filter((voter) => votes[voter] === id))),
-  ])), { className: "votes" });
+  ])), { className: listClass("votes", order) });
 }
 
 function drawReveal({ q }) {
   show(el("h1", `Most likely to ${q.ask}?`), drawVotes(game.votes?.[q.id]));
 }
 
-function drawEvent(event, content) {
+function drawEvent(event, content, winners) {
+  const story = tell(content, winners, nameOf, jail);
   show(el("div", [
     el("div", [
       el("p", `Most likely to ${content.ask}`),
-      el("p", fill(content.story, { name: nameOf(event.winner) }), { className: "story" }),
+      el("p", story, { className: "story" }),
     ]),
     drawVotes(event.votes),
   ], { className: "columns" }));
 }
 
-function drawCameos(ids) {
-  show(el("h1", "Also starring"), ...ids.map((id, i) =>
-    el("p", fill(cameos[i % cameos.length], { name: nameOf(id) }), { className: "story small" })
-  ));
-}
-
-function drawScores(r, final, heading = "The final scores") {
-  const order = [...r.voters].sort((a, b) => r.scores[b] - r.scores[a]);
-  const rows = order.map((id) => {
+function scoreList(r, ids, final) {
+  const rows = ids.map((id) => {
     const out = final && r.targets.includes(id);
     const won = final && r.winners.includes(id);
-    return el("li", [el("strong", nameOf(id)), el("span", out ? "Eliminated" : String(r.scores[id]))],
+    return el("li", [el("strong", nameOf(id)), el("span", out ? "TAKEN OUT" : String(r.scores[id]))],
       { className: out ? "out" : won ? "won" : "" });
   });
-  show(el("h1", heading), el("ol", rows, { className: "scores" }));
-  if (final) stage.append(el("p", [
+  return el("ol", rows, { className: listClass("scores", rows) });
+}
+
+// With a heading for the winner, this is the last screen of the game.
+function drawScores(r, winnerHeading) {
+  const order = [...r.voters].sort((a, b) => r.scores[b] - r.scores[a]);
+  show(el("h1", winnerHeading ?? "The final scores"), scoreList(r, order, Boolean(winnerHeading)));
+  if (winnerHeading) stage.append(el("p", [
     el("button", "Download CSV", { type: "button", onclick: () => downloadCsv(r) }),
     el("button", "Delete online copy", { type: "button", onclick: clearGame }),
     el("button", "New game", { type: "button", onclick: () => { if (confirm("Leave this game and set up a new one?")) leave(); } }),
@@ -253,7 +262,7 @@ $("setup").onsubmit = async (event) => {
   const lower = players.map((n) => n.toLowerCase());
   const problem =
     players.length < 3 ? "Add at least three players." :
-    !dogs.length ? "Add at least one dog." :
+    dogs.length < 2 ? "Add at least two dogs." :
     new Set(lower).size < lower.length ? "Two players have the same name. Add an initial." : "";
   $("setup-error").textContent = problem;
   if (problem) return;

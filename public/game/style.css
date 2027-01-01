@@ -15,11 +15,13 @@ button:disabled { opacity: .4; cursor: default; }
 .phone h1 { font-size: 30px; }
 .choices { display: grid; gap: 10px; }
 .choices button { min-height: 56px; font-size: 20px; }
+/* Two columns for more than eight names, so nobody is hidden below the screen. */
+.choices:has(:nth-child(9)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .who { margin: 0 0 8px; font-weight: 600; }
 
 /* TV */
 .tv { min-height: 100vh; display: flex; flex-direction: column; padding: 2vw 4vw; font-size: clamp(18px, 1.8vw, 36px); }
-.tv h1 { font-size: clamp(34px, 4.6vw, 92px); }
+.tv h1 { font-size: min(clamp(34px, 4.6vw, 92px), 7vh); }
 #notice { margin: 0; min-height: 1.45em; font-size: 16px; }
 #stage { flex: 1; display: flex; flex-direction: column; justify-content: center; }
 #controls { display: flex; gap: 12px; font-size: 18px; }
@@ -33,14 +35,19 @@ ul, ol { list-style: none; margin: 0; padding: 0; }
 .names .in { color: #161616; font-weight: 600; }
 .names button { min-height: 32px; padding: 0 .6em; font-size: 14px; }
 .count { font-size: 1.6em; font-weight: 600; }
-.story { font-size: 1.7em; line-height: 1.3; margin: 0; }
-.story.small { font-size: 1.2em; margin-bottom: .6em; }
+.story { font-size: min(1.7em, 4.6vh); line-height: 1.3; margin: 0; }
+.story.small { font-size: min(1.2em, 4vh); margin-bottom: .6em; }
 .votes li { padding: .3em 0; border-bottom: 1px solid #ccc; }
 .votes strong, .votes span { display: block; }
 .scores { width: 100%; max-width: 900px; }
 .scores li { display: flex; justify-content: space-between; gap: 1em; padding: .2em .4em; border-bottom: 1px solid #ccc; }
 .scores .out strong { text-decoration: line-through; }
 .scores .won { background: #161616; color: #fff; }
+.tv .names.many, .tv .scores.many { columns: 2; column-gap: 1.5em; max-width: none; }
+.names.many li, .scores.many li { break-inside: avoid; }
+.names.many { font-size: .85em; }
+.votes.many { font-size: .8em; }
+.votes.many li { display: grid; grid-template-columns: 1fr 1.6fr; gap: 1em; padding: .15em 0; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; font-size: 18px; }
 dialog { border: 2px solid #161616; border-radius: 8px; padding: 24px; width: min(560px, 92vw); font-size: 18px; }
 dialog label, dialog p { display: flex; justify-content: space-between; gap: 1em; margin: 0 0 10px; }
