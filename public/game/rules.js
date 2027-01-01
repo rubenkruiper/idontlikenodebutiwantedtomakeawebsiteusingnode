@@ -71,7 +71,7 @@ export function play({ players, events, votes = {}, seed = "" }) {
 }
 
 // Gives each cameo player a different line, skipping lines that contradict a part
-// they played. lines: [{ not: [eventId], story }], returns [{ player, story }]
+// they played. lines: [{ not: [eventId], story, picture }], returns [{ player, story, picture }]
 export function castCameos(players, lines, winners) {
   let left = [...lines];
   return players.map((player) => {
@@ -79,7 +79,7 @@ export function castCameos(players, lines, winners) {
     const fits = left.find((line) => !line.not?.some((id) => winners[id] === player));
     const line = fits ?? left[0];
     left = left.filter((other) => other !== line);
-    return { player, story: line.story };
+    return { player, story: line.story, picture: line.picture };
   });
 }
 

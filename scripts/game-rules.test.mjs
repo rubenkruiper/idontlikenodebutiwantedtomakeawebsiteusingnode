@@ -2,7 +2,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { play, tally, pickOne, pickTwo, tell, inJail, castCameos } from "../public/game/rules.js";
-import { events as story, jail, cameos, ending } from "../public/game/content.js";
+import { existsSync } from "node:fs";
+import { events as story, jail, cameos, ending, lightPictures } from "../public/game/content.js";
 
 const players = ["a", "b", "c", "d"];
 
@@ -138,8 +139,8 @@ test("the two dogs are the winner and the runner-up, and never the same", () => 
 });
 
 test("cameos and the ending only use names the game knows", () => {
-  const known = [...story.map((e) => e.id), "dog", "otherDog", "target", "winner"];
-  const texts = [ending.note, ending.question, ending.questionSame,
+  const known = [...story.map((e) => e.id), "dog", "otherDog", "target", "targetWord", "winner"];
+  const texts = [ending.bark, ending.note, ending.question, ending.questionSame,
     ...Object.values(ending.takedown), ...Object.values(ending.win)];
   for (const [list, extra] of [[cameos.map((c) => c.story), ["name"]], [texts, []]])
     for (const text of list)
@@ -177,4 +178,12 @@ test("cameo lines are all different and never contradict a part", () => {
       assert.ok(!line.not?.some((id) => winners[id] === player));
     }
   }
+});
+
+test("every passage, cameo and ending screen has an existing picture", () => {
+  const used = [...story, ...cameos].map((e) => e.picture).concat(Object.values(ending.pictures));
+  for (const name of [...used, ...lightPictures])
+    assert.ok(existsSync(new URL(`../public/game/images/${name}.jpeg`, import.meta.url)), name);
+  for (const name of lightPictures) assert.ok(used.includes(name), name);
+  assert.equal(new Set([...story, ...cameos].map((e) => e.picture)).size, story.length + cameos.length);
 });

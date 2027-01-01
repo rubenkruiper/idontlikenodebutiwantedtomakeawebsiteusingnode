@@ -1,5 +1,5 @@
 import { openStore, isLocal } from "./store.js";
-import { warmups, events, jail, cameos, ending } from "./content.js";
+import { warmups, events, jail, cameos, ending, lightPictures } from "./content.js";
 import { play, tally, pickOne, pickTwo, tell, castCameos } from "./rules.js";
 
 const $ = (id) => document.getElementById(id);
@@ -16,6 +16,30 @@ function el(tag, content = "", props = {}) {
 // Long lists get a more compact layout, so 14 players still fit on the TV.
 const listClass = (name, items) => (items.length > 7 ? `${name} many` : name);
 const show = (...nodes) => stage.replaceChildren(...nodes);
+
+// A full-screen picture with the text on its empty left side.
+const pictureUrl = (name) => new URL(`images/${name}.jpeg`, location.href).href;
+function scene(picture, ...nodes) {
+  show(...nodes);
+  document.body.classList.add("scene", lightPictures.includes(picture) ? "light" : "dark");
+  document.body.dataset.picture = picture;
+  document.body.style.setProperty("--picture", `url("${pictureUrl(picture)}")`);
+}
+// Shrinks the text until it fits, so long passages and large groups still work.
+function fit() {
+  stage.classList.add("measuring"); // without the moving stamp, which takes up extra room
+  for (let size = 1; size >= 0.4; size -= 0.04) {
+    stage.style.setProperty("--fit", size);
+    if (stage.scrollHeight <= stage.clientHeight) break;
+  }
+  stage.classList.remove("measuring");
+}
+// Loads all pictures early and keeps them, so the finale has no delays, even offline.
+let loaded;
+function loadPictures() {
+  loaded ??= [...events, ...cameos].map((e) => e.picture).concat(Object.values(ending.pictures))
+    .map((name) => Object.assign(new Image(), { src: pictureUrl(name) }));
+}
 const save = (path, value) =>
   store.set(`games/${code}/${path}`, value).catch((e) => {
     console.error(e);
@@ -58,10 +82,11 @@ function slides() {
     { id: "who", story: text }, { ...winners, dog, otherDog: otherDog ?? dog, who }, nameOf, jail);
   const how = r.targets.length > 1 ? "several" : r.targets.length ? "one" : "nobody";
   const groups = (text) => text
-    .replaceAll("{target}", () => list(r.targets)).replaceAll("{winner}", () => list(r.winners));
-  const passage = (text, extra) => ({
+    .replaceAll("{target}", () => list(r.targets))
+    .replaceAll("{targetWord}", r.targets.length > 1 ? "targets" : "target").replaceAll("{winner}", () => list(r.winners));
+  const passage = (picture, text, extra) => ({
     phase: "finale",
-    draw: () => show(...[el("p", say(groups(text)), { className: "story" }), extra?.()].filter(Boolean)),
+    draw: () => scene(picture, ...[el("p", say(groups(text)), { className: "story" }), extra?.()].filter(Boolean)),
   });
 
   const story = r.results.map((event, i) => ({
@@ -69,19 +94,21 @@ function slides() {
   }));
   // Cameos come before the last event, which leads straight into the ending.
   const cast = castCameos(r.cameos, cameos, winners);
-  story.splice(-1, 0, {
+  story.splice(-1, 0, ...cast.map(({ player, story, picture }) => ({
     phase: "finale",
-    draw: () => show(el("h1", "Meanwhile…"), ...cast.map(({ player, story }) =>
-      el("p", say(story, player), { className: "story small" }))),
-  });
+    draw: () => scene(picture, el("h1", "Meanwhile…"),
+      el("p", say(story, player), { className: "story" })),
+  })));
+  const { pictures } = ending;
   const samePerson = winners.agent === winners.forgets;
   return [
     ...beforeFinale,
     ...story,
-    passage(ending.note),
-    passage(samePerson ? ending.questionSame : ending.question),
+    passage(pictures.bark, ending.bark),
+    passage(pictures.note, ending.note),
+    passage(pictures.question, samePerson ? ending.questionSame : ending.question),
     { phase: "finale", draw: () => drawScores(r) },
-    passage(ending.takedown[how], () => how !== "nobody" && scoreList(r, r.targets, true)),
+    passage(pictures.walk, ending.takedown[how], () => how !== "nobody" && scoreList(r, r.targets, true)),
     { phase: "finale", draw: () => drawScores(r, groups(
       ending.win[how === "nobody" ? "everyone" : r.winners.length > 1 ? "several" : "one"])) },
   ];
@@ -131,7 +158,7 @@ function drawVote({ q, label }) {
   const expected = new Set([...Object.keys(game.claims || {}), ...votes]).size;
   const done = expected > 0 && votes.length === expected;
   show(
-    el("p", label),
+    el("p", label, { className: "label" }),
     el("h1", `Most likely to ${q.ask}?`),
     el("p", done ? "All votes are in!" : `${votes.length} of ${expected} votes in`, { className: "count" })
   );
@@ -144,7 +171,7 @@ function drawVotes(votes = {}) {
   return el("ul", order.map((id) => el("li", [
     el("strong", `${nameOf(id)}: ${counts[id]}`),
     el("span", list(Object.keys(votes).filter((voter) => votes[voter] === id))),
-  ])), { className: listClass("votes", order) });
+  ])), { className: "votes" });
 }
 
 function drawReveal({ q }) {
@@ -152,14 +179,10 @@ function drawReveal({ q }) {
 }
 
 function drawEvent(event, content, winners) {
-  const story = tell(content, winners, nameOf, jail);
-  show(el("div", [
-    el("div", [
-      el("p", `Most likely to ${content.ask}`),
-      el("p", story, { className: "story" }),
-    ]),
-    drawVotes(event.votes),
-  ], { className: "columns" }));
+  scene(content.picture,
+    el("p", `Most likely to ${content.ask}`, { className: "label" }),
+    el("p", tell(content, winners, nameOf, jail), { className: "story" }),
+    drawVotes(event.votes));
 }
 
 function scoreList(r, ids, final) {
@@ -169,13 +192,16 @@ function scoreList(r, ids, final) {
     return el("li", [el("strong", nameOf(id)), el("span", out ? "TAKEN OUT" : String(r.scores[id]))],
       { className: out ? "out" : won ? "won" : "" });
   });
-  return el("ol", rows, { className: listClass("scores", rows) });
+  return el("ol", rows, { className: "scores" });
 }
 
 // With a heading for the winner, this is the last screen of the game.
 function drawScores(r, winnerHeading) {
-  const order = [...r.voters].sort((a, b) => r.scores[b] - r.scores[a]);
-  show(el("h1", winnerHeading ?? "The final scores"), scoreList(r, order, Boolean(winnerHeading)));
+  // Once the targets are taken out, they drop to the bottom and the winner is on top.
+  const out = (id) => Boolean(winnerHeading) && r.targets.includes(id);
+  const order = [...r.voters].sort((a, b) => out(a) - out(b) || r.scores[b] - r.scores[a]);
+  scene(winnerHeading ? ending.pictures.walk : ending.pictures.question,
+    el("h1", winnerHeading ?? "The final scores"), scoreList(r, order, Boolean(winnerHeading)));
   if (winnerHeading) stage.append(el("p", [
     el("button", "Download CSV", { type: "button", onclick: () => downloadCsv(r) }),
     el("button", "Delete online copy", { type: "button", onclick: clearGame }),
@@ -302,18 +328,25 @@ function openGame(which) {
 
 function render() {
   const playing = Boolean(game?.setup);
+  document.body.className = "tv";
+  delete document.body.dataset.picture;
   $("setup").hidden = playing;
   stage.hidden = $("controls").hidden = !playing;
   if (!playing) return;
   const all = slides();
   const i = game.state?.i ?? 0;
   const slide = all[i];
+  // Questions alternate between four flat colours, like the cards in a title sequence.
+  if (slide.phase !== "lobby") document.body.classList.add(`paint${i % 4}`);
   slide.draw(slide);
+  loadPictures();
+  fit();
   $("back").disabled = i === 0;
   $("next").disabled = i === all.length - 1;
   $("manual").hidden = slide.phase !== "vote";
 }
 
+addEventListener("resize", () => game?.setup && fit());
 $("next").onclick = () => go(1);
 $("back").onclick = () => go(-1);
 $("manual").onclick = openManual;
