@@ -64,8 +64,23 @@ export function play({ players, events, votes = {}, seed = "" }) {
   const second = Math.max(0, ...rest.map((p) => scores[p]));
   const winners = rest.filter((p) => scores[p] === second);
 
-  const cameos = players.filter((p) => parts[p] === 0);
+  // Everyone without a part gets a cameo, topped up to three with the fewest parts.
+  const quiet = [...players].sort((a, b) => parts[a] - parts[b] || hash(seed + a) - hash(seed + b));
+  const cameos = quiet.filter((p, i) => parts[p] === 0 || i < 3);
   return { results, parts, scores, voters, cameos, targets, winners };
+}
+
+// Gives each cameo player a different line, skipping lines that contradict a part
+// they played. lines: [{ not: [eventId], story }], returns [{ player, story }]
+export function castCameos(players, lines, winners) {
+  let left = [...lines];
+  return players.map((player) => {
+    if (!left.length) left = [...lines];
+    const fits = left.find((line) => !line.not?.some((id) => winners[id] === player));
+    const line = fits ?? left[0];
+    left = left.filter((other) => other !== line);
+    return { player, story: line.story };
+  });
 }
 
 // jail: { team: [eventId], free: [eventId] }. One free part outweighs any team part.

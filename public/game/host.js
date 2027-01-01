@@ -1,6 +1,6 @@
 import { openStore, isLocal } from "./store.js";
 import { warmups, events, jail, cameos, ending } from "./content.js";
-import { play, tally, pickOne, pickTwo, tell } from "./rules.js";
+import { play, tally, pickOne, pickTwo, tell, castCameos } from "./rules.js";
 
 const $ = (id) => document.getElementById(id);
 const stage = $("stage");
@@ -68,10 +68,11 @@ function slides() {
     phase: "finale", draw: () => drawEvent(event, events[i], winners),
   }));
   // Cameos come before the last event, which leads straight into the ending.
-  if (r.cameos.length) story.splice(-1, 0, {
+  const cast = castCameos(r.cameos, cameos, winners);
+  story.splice(-1, 0, {
     phase: "finale",
-    draw: () => show(el("h1", "Meanwhile…"), ...r.cameos.map((id, i) =>
-      el("p", say(cameos[i % cameos.length], id), { className: "story small" }))),
+    draw: () => show(el("h1", "Meanwhile…"), ...cast.map(({ player, story }) =>
+      el("p", say(story, player), { className: "story small" }))),
   });
   const samePerson = winners.agent === winners.forgets;
   return [

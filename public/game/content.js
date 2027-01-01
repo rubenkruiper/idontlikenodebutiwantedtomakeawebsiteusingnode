@@ -5,7 +5,6 @@
 //   {plan|*’s|their own}  "Sam’s", or "their own" if it is the same person as {name}
 // "same" is told instead when {name} also won the event named in "as".
 // "jailed" is told instead when {name} is in jail by then (see jail below).
-// Story text marked [Draft] is a placeholder that still has to be written.
 
 export const warmups = [
   { id: "dog", ask: "be a police dog", pool: "dogs" },
@@ -80,18 +79,20 @@ export const jail = {
   free: ["chase", "clue", "catch", "goodcop", "badcop"],
 };
 
-// One line per player without a part, used from the top. They can mention earlier winners.
+// At least three players get a line, from the top: those with the fewest parts.
+// "not" skips a line for someone who won that event, because it would contradict it.
+// Lines can mention earlier winners.
 export const cameos = [
-  "{name} has been standing in that field since noon, holding on to the balloon. Nobody said thank you. Thank you, {name}.",
-  "{name} was working the drive-through, saw the carpet on the roof, and added extra fries.",
-  "{name} was Santa. {name} stayed in character the entire time.",
-  "{name} speaks fluent Russian. Nobody asked.",
-  "{name} put all the Christmas trees back up. Alone. In order of height.",
-  "[Draft] {name} runs the library, and has been waiting for that book since 2009.",
-  "[Draft] {name} works at the bank, and believed {stolen} from the start.",
-  "[Draft] {name} was the DJ, and had the music back on within four seconds.",
-  "[Draft] {name} flew the police helicopter, and lost sight of the balloon on purpose.",
-  "[Draft] {name} taught Tiny everything Tiny knows.",
+  { not: ["chase"], story: "{name} has been standing in that field since noon, holding on to the balloon. Nobody said thank you. Thank you, {name}." },
+  { not: ["snack"], story: "{name} was working the drive-through, saw the carpet on the roof, and added extra fries." },
+  { not: ["knock"], story: "{name} was Santa. {name} stayed in character the entire time." },
+  { not: ["language"], story: "{name} speaks fluent Russian. Nobody asked." },
+  { story: "{name} put all the Christmas trees back up. Alone. In order of height." },
+  { story: "{name} runs the library, and has been waiting for that book since 2009." },
+  { not: ["thief", "stolen"], story: "{name} works at the bank, and believed {stolen} from the start." },
+  { story: "{name} was the DJ, and had the music back on within four seconds." },
+  { not: ["chase"], story: "{name} flew the police helicopter, and lost sight of the balloon on purpose." },
+  { not: ["jail"], story: "{name} taught Tiny everything Tiny knows." },
 ];
 
 // {dog} won the police dog question and {otherDog} came second.

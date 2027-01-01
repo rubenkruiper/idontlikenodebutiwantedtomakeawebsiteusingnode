@@ -1,7 +1,7 @@
 // Run with: node --test scripts/game-rules.test.mjs
 import test from "node:test";
 import assert from "node:assert/strict";
-import { play, tally, pickOne, pickTwo, tell, inJail } from "../public/game/rules.js";
+import { play, tally, pickOne, pickTwo, tell, inJail, castCameos } from "../public/game/rules.js";
 import { events as story, jail, cameos, ending } from "../public/game/content.js";
 
 const players = ["a", "b", "c", "d"];
@@ -141,8 +141,40 @@ test("cameos and the ending only use names the game knows", () => {
   const known = [...story.map((e) => e.id), "dog", "otherDog", "target", "winner"];
   const texts = [ending.note, ending.question, ending.questionSame,
     ...Object.values(ending.takedown), ...Object.values(ending.win)];
-  for (const [list, extra] of [[cameos, ["name"]], [texts, []]])
+  for (const [list, extra] of [[cameos.map((c) => c.story), ["name"]], [texts, []]])
     for (const text of list)
       for (const [, id] of text.matchAll(/\{(\w+)/g))
         assert.ok([...known, ...extra].includes(id), `unknown ${id}: ${text}`);
+});
+
+test("at least three cameos, fewest parts first, and everyone without a part", () => {
+  const five = ["a", "b", "c", "d", "e"];
+  const all = (choice) => Object.fromEntries(five.map((p) => [p, choice]));
+  const few = play({ players: five, events: ["1", "2", "3"], votes: { 1: all("a"), 2: all("a"), 3: all("b") } });
+  assert.deepEqual([...few.cameos].sort(), ["c", "d", "e"]);
+  const many = play({ players: five, events: ["1"], votes: { 1: all("a") } });
+  assert.deepEqual([...many.cameos].sort(), ["b", "c", "d", "e"]);
+  const events = ["1", "2", "3", "4", "5", "6"];
+  const votes = { 1: all("a"), 2: all("b"), 3: all("c"), 4: all("d"), 5: all("e"), 6: all("a") };
+  const none = play({ players: five, events, votes });
+  assert.equal(none.cameos.length, 3);
+  assert.ok(!none.cameos.includes("a"));
+});
+
+test("cameo lines are all different and never contradict a part", () => {
+  for (const line of cameos)
+    for (const id of line.not ?? []) assert.ok(story.some((e) => e.id === id), id);
+  for (let i = 0; i < 2000; i++) {
+    const n = 3 + (i % 12);
+    const crew = Array.from({ length: n }, (_, k) => "p" + k);
+    const winners = Object.fromEntries(story.map((e) => [e.id, crew[Math.floor(Math.random() * n)]]));
+    const count = (p) => Object.values(winners).filter((w) => w === p).length;
+    const quiet = [...crew].sort((a, b) => count(a) - count(b)).slice(0, 3);
+    const cast = castCameos(quiet, cameos, winners);
+    assert.equal(new Set(cast.map((c) => c.story)).size, 3);
+    for (const { player, story: text } of cast) {
+      const line = cameos.find((c) => c.story === text);
+      assert.ok(!line.not?.some((id) => winners[id] === player));
+    }
+  }
 });
