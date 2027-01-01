@@ -1,0 +1,93 @@
+/* 1960s cartoon title sequence: flat colours, ink outlines, big letters. */
+:root { --ink: #1d1d1b; --cream: #f6ecd6; --teal: #2c6b74; --deep: #173f47; --mustard: #e4b443; --pink: #f08bb0; --red: #c8322b; }
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+body { margin: 0; font: 500 18px/1.4 Futura, "Century Gothic", "Trebuchet MS", system-ui, sans-serif; color: var(--ink); background: var(--cream); overflow-wrap: anywhere; }
+h1 { line-height: 1.08; margin: 0 0 .5em; font-weight: 800; }
+button, select, textarea { font: inherit; }
+button { min-height: 48px; padding: .4em 1em; border: 3px solid var(--ink); border-radius: 8px; background: var(--cream); color: var(--ink); cursor: pointer; }
+button.main { background: var(--ink); color: var(--cream); }
+button[aria-pressed=true] { background: var(--pink); font-weight: 800; }
+button:disabled { opacity: .4; cursor: default; }
+:focus-visible { outline: 4px solid #2a6fdb; outline-offset: 2px; }
+[role=alert] { color: #a3160f; font-weight: 700; }
+ul, ol { list-style: none; margin: 0; padding: 0; }
+
+/* Phone */
+.phone { padding: 24px 16px; max-width: 520px; margin: auto; }
+.phone h1 { font-size: 30px; }
+.choices { display: grid; gap: 10px; }
+.choices button { min-height: 56px; font-size: 20px; }
+/* Two columns for more than eight names, so nobody is hidden below the screen. */
+.choices:has(:nth-child(9)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.who { display: inline-block; margin: 0 0 12px; padding: 2px 12px; font-weight: 800; background: var(--mustard); border: 3px solid var(--ink); border-radius: 8px; }
+
+/* TV: setup, lobby and questions */
+.tv { height: 100vh; min-height: 480px; display: flex; flex-direction: column; padding: 2vw 4vw; font-size: clamp(18px, 1.8vw, 36px); }
+.tv h1 { font-size: min(clamp(34px, 5.4vw, 110px), 10vh); }
+.paint0 { background: var(--mustard); }
+.paint1 { background: var(--teal); color: var(--cream); }
+.paint2 { background: var(--pink); }
+.paint3 { background: var(--cream); }
+#notice { margin: 0; min-height: 1.45em; font-size: 16px; }
+#setup { overflow: auto; }
+#stage { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; }
+#controls { display: flex; gap: 12px; font-size: 18px; }
+#controls #next { margin-left: auto; }
+.columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 4vw; align-items: center; }
+#setup label { display: block; }
+#setup textarea { display: block; width: 100%; padding: 12px; border: 3px solid var(--ink); border-radius: 8px; background: #fff; }
+.qr svg { display: block; width: min(100%, 55vh); height: auto; }
+#stage a { color: inherit; }
+.names li { padding: .15em 0; color: #6b6250; }
+.names .in { color: var(--ink); font-weight: 800; }
+.names button { min-height: 32px; padding: 0 .6em; font-size: 14px; }
+.names.many { columns: 2; column-gap: 1.5em; font-size: .85em; }
+.names.many li { break-inside: avoid; }
+.label { margin: 0 0 .5em; font-weight: 800; }
+.count { font-size: 1.6em; font-weight: 800; margin: 0; }
+.votes { display: grid; grid-template-columns: auto 1fr; column-gap: 1em; font-size: calc(1em * var(--fit, 1)); }
+.votes li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; padding: .2em 0; border-top: 2px solid; }
+.votes strong { font-weight: 800; white-space: nowrap; }
+
+/* TV: the story. --wide is the width of the picture, which always covers the screen and
+   sticks to the right. Its right half is the drawing, the rest is room for the text. */
+.scene {
+  --wide: max(100vw, 177.78vh);
+  position: relative; padding: 0; overflow: hidden;
+  background: var(--shade), var(--picture) right center / cover no-repeat var(--teal);
+}
+.dark { --shade: linear-gradient(to right, rgb(23 63 71 / .85) 38%, transparent 54%); color: var(--cream); }
+.light { --shade: linear-gradient(transparent, transparent); color: var(--ink); }
+.scene #stage {
+  flex: none; height: 100vh; justify-content: flex-start; gap: calc(var(--wide) * .018);
+  width: calc(100vw - var(--wide) * .57); margin-left: calc(var(--wide) * .03);
+  padding: 9vh 0 4vh;
+}
+.scene h1, .scene .label, .scene .story { margin: 0; }
+.scene .label { font-size: calc(var(--wide) / 100 * var(--fit, 1) * 1.15); }
+.scene h1 { font-size: calc(var(--wide) / 100 * var(--fit, 1) * 3.4); }
+.scene .story { font-size: calc(var(--wide) / 100 * var(--fit, 1) * 1.95); line-height: 1.32; }
+.scene .story:last-child { font-size: calc(var(--wide) / 100 * var(--fit, 1) * 2.5); }
+.scene .votes { font-size: calc(var(--wide) / 100 * var(--fit, 1) * 1.35); }
+.scene .scores { font-size: calc(var(--wide) / 100 * var(--fit, 1) * 1.7); }
+/* The team sits further to the left in this picture. */
+[data-picture="2-plan"] .votes { width: calc(100% - var(--wide) * .12); }
+.scores li { display: flex; justify-content: space-between; gap: 1em; padding: .12em .5em; border-top: 2px solid; }
+.scores .out strong { text-decoration: line-through; text-decoration-thickness: 3px; }
+.scores .out span { padding: 0 .4em; color: #fff; background: var(--red); font-weight: 800; rotate: -4deg; white-space: nowrap; animation: stamp .35s .6s ease-in backwards; }
+.scores .won { background: var(--pink); color: var(--ink); font-weight: 800; }
+#stage.measuring * { animation: none; rotate: none; }
+@keyframes stamp { from { opacity: 0; scale: 3; } }
+@media (prefers-reduced-motion: reduce) { .scores .out span { animation: none; } }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; font-size: 16px; }
+.actions button { min-height: 40px; }
+/* The buttons stay out of the way of the picture until you need them. */
+.scene #notice { position: absolute; top: 8px; left: calc(var(--wide) * .03); }
+.scene #controls { position: absolute; right: 16px; bottom: 12px; font-size: 15px; opacity: .55; }
+.scene #controls:hover, .scene #controls:focus-within { opacity: 1; }
+.scene #controls button { min-height: 38px; }
+
+dialog { border: 3px solid var(--ink); border-radius: 8px; padding: 24px; width: min(560px, 92vw); font-size: 18px; color: var(--ink); background: var(--cream); }
+dialog label, dialog p { display: flex; justify-content: space-between; gap: 1em; margin: 0 0 10px; }
+dialog select { min-height: 44px; }

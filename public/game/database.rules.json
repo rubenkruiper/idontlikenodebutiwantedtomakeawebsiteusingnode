@@ -1,0 +1,38 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "games": {
+      "$code": {
+        ".read": "auth != null && data.child('host').val() === auth.uid",
+        ".write": "auth != null && data.child('host').val() === auth.uid && !newData.exists()",
+        "host": {
+          ".write": "auth != null && !data.exists() && newData.val() === auth.uid"
+        },
+        "setup": {
+          ".read": "auth != null",
+          ".write": "auth != null && root.child('games').child($code).child('host').val() === auth.uid"
+        },
+        "state": {
+          ".read": "auth != null",
+          ".write": "auth != null && root.child('games').child($code).child('host').val() === auth.uid"
+        },
+        "claims": {
+          ".read": "auth != null",
+          "$player": {
+            ".write": "auth != null && root.child('games').child($code).child('setup/players').child($player).exists() && ((!data.exists() && newData.val() === auth.uid) || (data.val() === auth.uid && (!newData.exists() || newData.val() === auth.uid)) || (!newData.exists() && root.child('games').child($code).child('host').val() === auth.uid))"
+          }
+        },
+        "votes": {
+          "$question": {
+            "$player": {
+              ".read": "auth != null && root.child('games').child($code).child('claims').child($player).val() === auth.uid",
+              ".write": "auth != null && (root.child('games').child($code).child('host').val() === auth.uid || (root.child('games').child($code).child('claims').child($player).val() === auth.uid && root.child('games').child($code).child('state/phase').val() === 'vote' && root.child('games').child($code).child('state/q').val() === $question))",
+              ".validate": "newData.isString() && (root.child('games').child($code).child('setup/players').child(newData.val()).exists() || root.child('games').child($code).child('setup/dogs').child(newData.val()).exists())"
+            }
+          }
+        }
+      }
+    }
+  }
+}
